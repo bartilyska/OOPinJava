@@ -164,7 +164,104 @@ public void kolizja(Organizm broniacy)
 ```
 
 **Diagram klas przed / po** *(UML lub szkic – polecane)*:
-Zaimplementowano te nowe interfejsy do odpowiednich klas, zmniejszono liczbe metod w Organizm
+Zaimplementowano te nowe interfejsy do odpowiednich klas, zmniejszono liczbe metod w Organizm.
+PRZED: 
+
+  ```mermaid
+classDiagram
+    class Organizm {
+        <<abstract>>
+        +akcja()
+        +kolizja(Organizm)
+        +czyOdbilAtak(Organizm) bool
+        +czyMozeUciec() bool
+        +ucieczka(Organizm)
+        +efektPoZjedzeniu(Organizm)
+        +rozmnazanie()
+        +wstawMlode(int, int, Swiat)
+    }
+    class Zwierze {
+        <<abstract>>
+        +kolizja(Organizm)
+        +rozmnazanie()
+    }
+    class Roslina {
+        <<abstract>>
+        +kolizja(Organizm) puste
+    }
+    class Zolw {
+        +czyOdbilAtak(Organizm) bool
+    }
+    class Antylopa {
+        +czyMozeUciec() bool
+        +ucieczka(Organizm)
+    }
+    class Guarana {
+        +efektPoZjedzeniu(Organizm)
+    }
+    class WilczeJagody {
+        +efektPoZjedzeniu(Organizm)
+    }
+    class BarszczSosnowskiego {
+        +efektPoZjedzeniu(Organizm)
+    }
+    Organizm <|-- Zwierze
+    Organizm <|-- Roslina
+    Zwierze <|-- Zolw
+    Zwierze <|-- Antylopa
+    Roslina <|-- Guarana
+    Roslina <|-- WilczeJagody
+    Roslina <|-- BarszczSosnowskiego
+
+  ```
+  PO: 
+```mermaid
+
+classDiagram
+    class Organizm {
+        <<abstract>>
+        +akcja()
+        +wstawMlode(int, int, Swiat)
+    }
+    class Zwierze {
+        <<abstract>>
+        +kolizja(Organizm)
+        +rozmnazanie()
+    }
+    class Roslina {
+        <<abstract>>
+    }
+    class OdbijaAtak {
+        <<interface>>
+        +czyOdbilAtak(Organizm) bool
+    }
+    class MozeUciec {
+        <<interface>>
+        +czyMozeUciec() bool
+        +ucieczka(Organizm)
+    }
+    class EfektPoZjedzeniu {
+        <<interface>>
+        +efektPoZjedzeniu(Organizm)
+    }
+    Organizm <|-- Zwierze
+    Organizm <|-- Roslina
+    Zwierze <|-- Zolw
+    Zwierze <|-- Antylopa
+    Roslina <|-- Guarana
+    Roslina <|-- WilczeJagody
+    Roslina <|-- BarszczSosnowskiego
+    OdbijaAtak <|.. Zolw
+    MozeUciec <|.. Antylopa
+    EfektPoZjedzeniu <|.. Guarana
+    EfektPoZjedzeniu <|.. WilczeJagody
+    EfektPoZjedzeniu <|.. BarszczSosnowskiego
+    Zwierze ..> OdbijaAtak : sprawdza
+    Zwierze ..> MozeUciec : sprawdza
+    Zwierze ..> EfektPoZjedzeniu : sprawdza
+
+```
+
 
 **Ocena rezultatu.** [Co się poprawiło? Jaki jest koszt (więcej klas, większa złożoność)? Czy pojawiły się nowe problemy?]
 
