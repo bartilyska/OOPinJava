@@ -26,11 +26,9 @@ abstract public class Zwierze extends Organizm{
 				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 				if (przeciwnik == null) //nic nie stoi tam (lub organizm trup)
 				{
-					//cout << nazwa << "rusza z (" << polozenie_x + 1 << "," << polozenie_y + 1 << ")";
 					swiat.usunOznaczenie(polozenie_x, polozenie_y);
 					polozenie_x = nowapoz_x;
 					polozenie_y = nowapoz_y;
-					//cout << "i idzie na (" << nowapoz_x + 1 << "," << nowapoz_y + 1<<")" << endl;
 					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
 				}
 				else
@@ -39,8 +37,6 @@ abstract public class Zwierze extends Organizm{
 					{
 						if (przeciwnik.getWiek() != 0)
 							rozmnazanie();
-						//else
-							//cout << nazwa << " (" << polozenie_x+1 << "," << polozenie_y+1 << ") " << "zakaz rozmnazania z wiekiem 0" << endl;
 					}
 					else // walka
 					{
@@ -57,8 +53,6 @@ abstract public class Zwierze extends Organizm{
 	{
 		if (broniacy.czyOdbilAtak(this))
 		{
-			//cout << broniacy->getNazwa() << " (" << broniacy->getPolozenie_x()+1<< "," <<broniacy->getPolozenie_y()+1<< ") " << "odbija atak" << nazwa
-				//<< " (" << polozenie_x+1 << "," << polozenie_y+1 <<")" << endl;
 			utworzLogOdbicie(broniacy);
 		}
 		else if (broniacy.czyMozeUciec())
@@ -67,8 +61,6 @@ abstract public class Zwierze extends Organizm{
 		}
 		else if (sila >= broniacy.getSila()) //atakujacy zajmie pozycje broniacego broniacy umiera (atakujacy to zawsze this)
 		{
-			//cout << nazwa << " (" << polozenie_x+1 << "," << polozenie_y+1 << ") " << "atakuje" << broniacy->getNazwa()
-			//	<< " (" << broniacy->getPolozenie_x()+1 << "," << broniacy->getPolozenie_y()+1 << ") i go pokonuje" << endl;
 			utworzLogWalkaWygrana(broniacy);
 			broniacy.efektPoZjedzeniu(this);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
@@ -80,8 +72,6 @@ abstract public class Zwierze extends Organizm{
 		else //broniacy wygral broniacy zostaje na swoim
 		{
 			utworzLogWalkaPrzegrana(broniacy);
-			//cout << nazwa << " (" << polozenie_x + 1 << "," << polozenie_y + 1 << ") " << "atakuje" << broniacy->getNazwa()
-				//<< " (" << broniacy->getPolozenie_x() + 1 << "," << broniacy->getPolozenie_y() + 1 << ") i od niego ginie" << endl;
 			broniacy.efektPoZjedzeniu(this); //zabicie sie jagod i barszczu
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
 			swiat.usunOrganizm(this);
@@ -103,13 +93,10 @@ abstract public class Zwierze extends Organizm{
 				wstawMlode(dziecko_x, dziecko_y,swiat);
 				swiat.ustawOznaczenie(dziecko_x, dziecko_y, oznaczenie);
 				czy_rozmnozono = true;
-				//cout << nazwa << " (" << polozenie_x+1 << "," << polozenie_y+1 << ") " << "rozmnozyl sie" << endl;
 				utworzLogRozmnozenie();
 				break;
 			}
 		}
-		//if (czy_rozmnozono == 0)
-			//cout <<nazwa<<" ("<<polozenie_x+1<<","<<polozenie_y+1<< ") " << "probowal sie rozmnozyc ale nie ma miejsca"<< endl;
 	}
 	public void utworzLogOdbicie(Organizm broniacy)
 	{

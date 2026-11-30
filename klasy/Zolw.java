@@ -37,7 +37,6 @@ public class Zolw extends Zwierze{
 			int nowapoz_y = polozenie_y + ruch_y[losuj];
 			if (czyruch < 3)
 			{
-				//cout << nazwa << " (" << polozenie_x + 1 << "," << polozenie_y + 1 << ") nie ruszyl sie" << endl;
 				break;
 			}
 			else if (nowapoz_x >= 0 && nowapoz_y >= 0 && nowapoz_x < swiat.getRozmiar_x() && nowapoz_y < swiat.getRozmiar_y())
@@ -45,11 +44,9 @@ public class Zolw extends Zwierze{
 				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 				if (przeciwnik == null) //nic nie stoi tam
 				{
-					//cout << nazwa << "rusza z (" << polozenie_x + 1 << "," << polozenie_y + 1 << ")";
 					swiat.usunOznaczenie(polozenie_x, polozenie_y);
 					polozenie_x = nowapoz_x;
 					polozenie_y = nowapoz_y;
-					//cout << "i idzie na (" << nowapoz_x + 1 << "," << nowapoz_y + 1 << ")" << endl;
 					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
 				}
 				else
@@ -58,8 +55,6 @@ public class Zolw extends Zwierze{
 					{
 						if (przeciwnik.getWiek() != 0)
 							rozmnazanie();
-						//else
-						//	cout << nazwa << " (" << polozenie_x + 1 << "," << polozenie_y + 1 << ") " << "zakaz rozmnazania z wiekiem 0" << endl;
 					}
 					else // walka
 					{

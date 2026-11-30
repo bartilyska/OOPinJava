@@ -48,23 +48,14 @@ public class Czlowiek extends Zwierze{
 			Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 			if (przeciwnik == null) //nic nie stoi tam (lub organizm trup)
 			{
-				//cout << nazwa << "rusza z (" << polozenie_x + 1 << "," << polozenie_y + 1 << ")";
 				swiat.usunOznaczenie(polozenie_x, polozenie_y);
 				polozenie_x = nowapoz_x;
 				polozenie_y = nowapoz_y;
-				//cout << "i idzie na (" << nowapoz_x + 1 << "," << nowapoz_y + 1 << ")" << endl;
 				swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
 			}
 			else
 			{
 				kolizja(przeciwnik);
-				/*if (przeciwnik->getNazwa() == nazwa) //rozmnazanie zawsze tam bedzie ten zyjacy
-				{
-					if (przeciwnik->getWiek() != 0)
-						rozmnazanie();
-					else
-						cout << nazwa << " (" << polozenie_x + 1 << "," << polozenie_y + 1 << ") " << "zakaz rozmnazania z wiekiem 0" << endl;
-				}*/
 				 // walka
 					
 			}

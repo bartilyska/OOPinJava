@@ -30,8 +30,6 @@ abstract public class Roslina extends Organizm{
 					Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 					if (przeciwnik == null) //nic nie stoi tam
 					{
-						//cout << nazwa << " rozsiewa sie z (" << polozenie_x + 1 << "," << polozenie_y + 1 << ")";
-						//cout << " na (" << nowapoz_x + 1 << "," << nowapoz_y + 1 << ")" << endl;
 						utworzLogRozsianie(nowapoz_x, nowapoz_y);
 
 						wstawMlode(nowapoz_x, nowapoz_y, swiat);
@@ -43,7 +41,6 @@ abstract public class Roslina extends Organizm{
 				sprkierunki[los] = 1;
 				if (sprkierunki[0] == 1 && sprkierunki[1] == 1 && sprkierunki[2] == 1 && sprkierunki[3] == 1)
 				{
-					//cout << nazwa << " nie ma  miejsca by sie rozsiac" << endl;
 					break;
 				}
 				
