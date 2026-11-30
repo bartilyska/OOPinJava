@@ -60,46 +60,8 @@ public class Antylopa extends Zwierze implements MozeUciec{
 			}
 		}
 	}
-	@Override
-	public void akcja()
 	{
-		int ruch_x[] = { 2,-2,0,0,1,1,-1,-1 };
-		int ruch_y[] = { 0,0,2,-2,1,-1,1,-1 };
-		boolean wykonano = false;
-		while (wykonano == false && wiek > 0)
-		{
-			Random rand = new Random();
-			int losuj = rand.nextInt(8);
-			int nowapoz_x = polozenie_x + ruch_x[losuj];
-			int nowapoz_y = polozenie_y + ruch_y[losuj];
-			if (nowapoz_x >= 0 && nowapoz_y >= 0 && nowapoz_x < swiat.getRozmiar_x() && nowapoz_y < swiat.getRozmiar_y())
-			{
-				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
-				if (przeciwnik == null) //nic nie stoi tam
-				{
-					//cout << nazwa << "rusza z (" << polozenie_x + 1 << "," << polozenie_y + 1 << ")";
-					swiat.usunOznaczenie(polozenie_x, polozenie_y);
-					polozenie_x = nowapoz_x;
-					polozenie_y = nowapoz_y;
-					//cout << "i idzie na (" << nowapoz_x + 1 << "," << nowapoz_y + 1 << ")" << endl;
-					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
-				}
-				else
-				{
-					if (przeciwnik.getNazwa() == nazwa) //rozmnazanie 
-					{
-						if (przeciwnik.getWiek() != 0)
-							rozmnazanie();
-					}
-					else // walka
-					{
-						kolizja(przeciwnik);
-					}
-				}
-				wykonano = true;
-			}
-		}
-			wiek++;
+		setStrategiaRuchu(RuchLosowy.skokAntylopy());
 	}
 	public void wstawMlode(int x, int y, Swiat swiat)
 	{

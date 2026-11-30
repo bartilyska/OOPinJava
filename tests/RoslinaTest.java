@@ -9,7 +9,6 @@ import static org.mockito.Mockito.verify;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Roslina (na przykladzie Trawy) i Mlecz: rozsiewanie. */
 class RoslinaTest {
 
 	@Test

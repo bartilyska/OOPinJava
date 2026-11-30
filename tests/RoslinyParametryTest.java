@@ -11,7 +11,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 
-/** Domyslne parametry kazdego gatunku rosliny oraz wstawMlode. */
 class RoslinyParametryTest {
 
 	static Stream<Arguments> rosliny() {

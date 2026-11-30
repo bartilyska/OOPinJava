@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
-/** Guarana, WilczeJagody, BarszczSosnowskiego: efekty zjedzenia i dzialanie Barszczu. */
 class EfektyRoslinTest {
 
 	@Test
@@ -73,7 +72,7 @@ class EfektyRoslinTest {
 		verify(swiat).usunOznaczenie(4, 5);
 		verify(swiat).usunOrganizm(czlowiek);
 		verify(swiat, never()).usunOrganizm(trawa);
-		verify(swiat, times(2)).dodajLog(contains("zabija")); // wilk i czlowiek
+		verify(swiat, times(2)).dodajLog(contains("zabija"));
 		assertEquals(2, barszcz.getWiek());
 	}
 

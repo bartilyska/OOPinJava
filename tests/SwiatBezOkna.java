@@ -5,12 +5,6 @@ import static org.mockito.Mockito.withSettings;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 
-/**
- * Prawdziwy obiekt Swiat (prawdziwe metody), ale utworzony BEZ konstruktora, ktory buduje okno JFrame.
- * Pola logiki (plansza, organizmy, logi, rozmiar) ustawiamy recznie przez refleksje.
- * To obejscie jest potrzebne, bo w obecnym kodzie Swiat laczy logike symulacji z GUI (naruszenie SRP).
- * Metod GUI (aktualizujFrame, actionPerformed, zapis/odczyt z dialogiem) nie da sie tak przetestowac.
- */
 final class SwiatBezOkna {
 	private SwiatBezOkna() {}
 
@@ -33,7 +27,6 @@ final class SwiatBezOkna {
 		return swiat;
 	}
 
-	/** Stawia organizm w swiecie: dodaje do listy i zaznacza na planszy (jak dodajOrganizmPoKliku, bez GUI). */
 	static <O extends Organizm> O postaw(Swiat swiat, O organizm, int wiek) {
 		organizm.wiek = wiek;
 		swiat.dodajOrganizm(organizm);

@@ -12,7 +12,6 @@ class CzlowiekTest {
 	@CsvSource({ "gora,5,4", "dol,5,6", "lewo,4,5", "prawo,6,5" })
 	void ruszaSieZgodnieZKierunkiem(String kierunek, int oczekX, int oczekY) {
 		Swiat swiat = SwiatAtrapa.pusty(10, 10);
-		// intern(): Czlowiek porownuje kierunek przez == (zapach kodu), wiec potrzebny jest ten sam obiekt String co literal
 		when(swiat.getKierunekCzlowieka()).thenReturn(kierunek.intern());
 		Czlowiek czlowiek = new Czlowiek(5, 5, swiat);
 
@@ -66,7 +65,7 @@ class CzlowiekTest {
 	@Test
 	void mocDajeSile10ITracePoJednymPrzez5Tur() {
 		Swiat swiat = SwiatAtrapa.pusty(10, 10);
-		SwiatAtrapa.zLicznikiemMocy(swiat, 10); // 10 = moc wlasnie aktywowana przyciskiem
+		SwiatAtrapa.zLicznikiemMocy(swiat, 10);
 		Czlowiek czlowiek = new Czlowiek(5, 5, swiat);
 
 		int[] sila = { 10, 9, 8, 7, 6, 5 };

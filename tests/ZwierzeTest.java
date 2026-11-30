@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Zwierze: kolizja (walka, odbicie, ucieczka, efekt zjedzenia), rozmnazanie i domyslny ruch (na przykladzie Wilka). */
 class ZwierzeTest {
 
 	@Test
@@ -160,7 +159,7 @@ class ZwierzeTest {
 
 	@Test
 	void spotkanieTegoSamegoGatunkuZWiekiemZeroNieRozmnaza() {
-		Wilk partner = new Wilk(0, 0, null); // wiek 0
+		Wilk partner = new Wilk(0, 0, null);
 		Swiat swiat = SwiatAtrapa.pelny(10, 10, partner);
 		Wilk wilk = new Wilk(5, 5, swiat);
 		wilk.wiek = 1;

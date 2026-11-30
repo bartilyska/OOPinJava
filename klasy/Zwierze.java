@@ -1,7 +1,7 @@
-import java.util.Random;
 
 abstract public class Zwierze extends Organizm{
-	
+	private StrategiaRuchu strategiaRuchu = RuchLosowy.naSasiedniePole();
+
 	public Zwierze(int polX, int polY, Swiat swiat) {
         super(polX, polY, swiat);
     }
@@ -9,44 +9,48 @@ abstract public class Zwierze extends Organizm{
 	public Zwierze(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
         super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
     }
+	public StrategiaRuchu getStrategiaRuchu()
+	{
+		return strategiaRuchu;
+	}
+	public void setStrategiaRuchu(StrategiaRuchu strategiaRuchu)
+	{
+		this.strategiaRuchu = strategiaRuchu;
+	}
+	public Pole getPolozenie()
+	{
+		return new Pole(polozenie_x, polozenie_y);
+	}
 	@Override
 	public void akcja()
 	{
-		Random rand = new Random();
-		int ruch_x[] = { 1,-1,0,0 };
-		int ruch_y[] = { 0,0,-1,1 };
-		boolean wykonano = false;
-		while (wykonano == false && wiek>0)
+		if (wiek > 0)
 		{
-			int losuj = rand.nextInt(4);
-			int nowapoz_x = polozenie_x + ruch_x[losuj];
-			int nowapoz_y = polozenie_y + ruch_y[losuj];
-			if (nowapoz_x >= 0 && nowapoz_y >= 0 && nowapoz_x < swiat.getRozmiar_x() && nowapoz_y < swiat.getRozmiar_y())
-			{
-				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
-				if (przeciwnik == null) //nic nie stoi tam (lub organizm trup)
-				{
-					swiat.usunOznaczenie(polozenie_x, polozenie_y);
-					polozenie_x = nowapoz_x;
-					polozenie_y = nowapoz_y;
-					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
-				}
-				else
-				{
-					if (przeciwnik.getNazwa() == nazwa) //rozmnazanie zawsze tam bedzie ten zyjacy
-					{
-						if (przeciwnik.getWiek() != 0)
-							rozmnazanie();
-					}
-					else // walka
-					{
-						kolizja(przeciwnik);
-					}
-				}
-				wykonano = true;
-			}
+			Pole cel = strategiaRuchu.wybierzCel(this, swiat);
+			if (cel != null)
+				wejdzNaPole(cel);
 		}
-			wiek++;
+		wiek++;
+	}
+	private void wejdzNaPole(Pole cel)
+	{
+		Organizm przeciwnik = swiat.coStoi(cel.x(), cel.y());
+		if (przeciwnik == null) //nic nie stoi tam (lub organizm trup)
+		{
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			polozenie_x = cel.x();
+			polozenie_y = cel.y();
+			swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
+		}
+		else if (przeciwnik.getNazwa() == nazwa) //rozmnazanie zawsze tam bedzie ten zyjacy
+		{
+			if (przeciwnik.getWiek() != 0)
+				rozmnazanie();
+		}
+		else // walka
+		{
+			kolizja(przeciwnik);
+		}
 	}
 	public void kolizja(Organizm broniacy)
 	{

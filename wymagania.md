@@ -43,7 +43,7 @@
 
 ## 3. Naruszenia zasad SOLID (min. 2)
 
-### 3.1. Naruszenie nr N: Rozbicie abstrakcyjnej klasy Organizm na drobniejsze interfejsy 
+### 3.1. Naruszenie nr 1: Rozbicie abstrakcyjnej klasy Organizm na drobniejsze interfejsy 
 
 **Zasada:**  ISP 
 **Miejsce w kodzie:** Organizm (metody kolizja, czyOdbilAtak, czyMozeUciec, ucieczka, efektPoZjedzeniu, rozmnazanie) zostaly usuniete na rzecz nowych interfejsow ktore implementują odpowiednie zwierzęta Antylopa, Barszcz, Guarana, Wilez Jagody i Zolw (EfektPoZjedzeniu, MozeUciec, OdbijaAtak), Roslina.kolizja, Zwierze.kolizja
@@ -269,7 +269,7 @@ classDiagram
 2. Koszt to 3 no male interfejsy.
 3. Zysk gdy pojawialo by sie wiecej organizmow o tych zdolnosciach bo bardzo latwo je teraz wykorzystac.
 
-### 3.2. Naruszenie nr N: *krótki tytuł*
+### 3.2. Naruszenie nr 2: 
 
 **Zasada:** *(SRP / OCP / LSP / ISP / DIP)*
 **Miejsce w kodzie:** *plik, klasa, metody (ew. link do linii w repozytorium)*
@@ -295,28 +295,240 @@ classDiagram
 
 ## 4. Refaktoryzacje ze wzorcami projektowymi (min. 2)
 
-### 4.1. Refaktoryzacja nr N: *wzorzec – krótki tytuł*
+### 4.1. Refaktoryzacja nr 1: Użycie strategii zamiast powtarzać logikę w metodzie akcji
 
-**Wzorzec:** *(np. Strategy)*
-**Miejsce w kodzie:** *plik, klasa, metody*
+**Wzorzec:** Strategy
+**Miejsce w kodzie:** Metody akcja u zwierząt zostaly zastapione przez podanie strategii ruchu i wykonanie tej logiki w wydzielonych klasach Ruchu.
 
-**Problem.** [Jaką trudność w kodzie rozwiązuje wzorzec? Powiąż z zapachem lub zasadą.]
+**Problem.**  Cztery klasy miały własną metode akcja() z prawie identyczną pętlą. Gatunki różniły się tylko tym, jak wybierają pole docelowe o ile pól i w jaki sposób się poruszają. Sterowanie było nieczytelne, powielało tablice z ruchami, a przy nowym organizmie trzeba by było znowu mu implementować to zachowanie, a tak to zostało one wyodrębnione.
 
-**Uzasadnienie wyboru.** [Dlaczego ten wzorzec? Jakie alternatywy rozważałeś(-aś) (inny wzorzec, prostsze rozwiązanie bez wzorca) i dlaczego odrzuciłeś(-aś)?]
-
+**Uzasadnienie wyboru.** Różnica dotyczy jedynie wyboru pola, a reszta zachowania jest wspólna, do tego zachowania najlepiej pasuje  Strategy. Rozważano template method, który też powinien usunąć duplikację , ale podklasy muszą implementować klasy abstrakcyjne i mógłby być problem z nadpisywaniem parametrów.
 **Kod przed:**
-```
-[fragment]
+```java
+@Override
+	public void akcja()
+	{
+		int ruch_x[] = { 2,-2,0,0,1,1,-1,-1 };
+		int ruch_y[] = { 0,0,2,-2,1,-1,1,-1 };
+		boolean wykonano = false;
+		while (wykonano == false && wiek > 0)
+		{
+			Random rand = new Random();
+			int losuj = rand.nextInt(8);
+			int nowapoz_x = polozenie_x + ruch_x[losuj];
+			int nowapoz_y = polozenie_y + ruch_y[losuj];
+			if (nowapoz_x >= 0 && nowapoz_y >= 0 && nowapoz_x < swiat.getRozmiar_x() && nowapoz_y < swiat.getRozmiar_y())
+			{
+				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
+				if (przeciwnik == null) //nic nie stoi tam
+				{
+					swiat.usunOznaczenie(polozenie_x, polozenie_y);
+					polozenie_x = nowapoz_x;
+					polozenie_y = nowapoz_y;
+					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
+				}
+				else
+				{
+					if (przeciwnik.getNazwa() == nazwa) //rozmnazanie 
+					{
+						if (przeciwnik.getWiek() != 0)
+							rozmnazanie();
+					}
+					else // walka
+					{
+						kolizja(przeciwnik);
+					}
+				}
+				wykonano = true;
+			}
+		}
+			wiek++;
+	}
+
+@Override
+	public void akcja()
+	{
+		int ruch_x[] = { 1,-1,0,0 };
+		int ruch_y[] = { 0,0,-1,1 };
+		boolean wykonano = false;
+		int sprkierunki[] = {0,0,0,0}; // tu {0} nie zeruje tablicy tylko jednoelementowa by byla2
+		while (wykonano == false && wiek > 0)
+		{
+			Random rand = new Random();
+			int losuj = rand.nextInt(4);
+			int nowapoz_x = polozenie_x + ruch_x[losuj];
+			int nowapoz_y = polozenie_y + ruch_y[losuj];
+			if (nowapoz_x >= 0 && nowapoz_y >= 0 && nowapoz_x < swiat.getRozmiar_x() && nowapoz_y < swiat.getRozmiar_y())
+			{
+				Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
+				if (przeciwnik == null) //nic nie stoi tam
+				{
+					swiat.usunOznaczenie(polozenie_x, polozenie_y);
+					polozenie_x = nowapoz_x;
+					polozenie_y = nowapoz_y;
+					swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
+				}
+				else
+				{
+					if (przeciwnik.getNazwa() == nazwa) //rozmnazanie
+					{
+						if (przeciwnik.getWiek() != 0)
+							rozmnazanie();
+					}
+					else if(sila >= przeciwnik.getSila())// walka
+					{
+						kolizja(przeciwnik);
+					}
+					else
+					{
+						sprkierunki[losuj] = 1;
+						if (sprkierunki[0] == 1 && sprkierunki[1] == 1 && sprkierunki[2] == 1 && sprkierunki[3] == 1)
+							break;
+						continue;
+					}
+				}
+				wykonano = true;
+			}
+			sprkierunki[losuj] = 1;
+		}
+		wiek++;
+
 ```
 
 **Struktura rozwiązania.** [Opisz role wzorca w Twoim kodzie, np. „Context = `OrderService`, Strategy = `DiscountPolicy`, ConcreteStrategy = `StudentDiscount`, `VipDiscount`”. Dołącz diagram klas.]
 
-**Kod po:**
-```
-[fragment]
+- Strategy: interfejs StrategiaRuchu z metodą Pole wybierzCel(Zwierze, Swiat). Zwraca pole w granicach planszy albo null, gdy zwierze zostaje na miejscu. Dzięki dodaniu klasy Pole i metod sprawdzających czy się mieści wyodrębniono dodatkowo część logiki.
+- ConcreteStrategy:
+  - RuchLosowy – losuje z podanej listy przesunięć, dla Antylopy jest oddzielna lista 
+  - RuchZolwia – z szansą na postój,
+  - RuchOstrozny – wybiera tylko pola bezpieczne dla Lisa.
+-  Zwierze – przechowuje strategię (domyślnie jest to ruch losowy, ale w konstruktorach Zolwia Lisa i Antylopy podane są ustawiane odpowiednie strategie specjalnych ruchów ), w akcja() jest od razu podane pole od strategii ruchu i dalej już jest zwykła obsługa czy coś stoi na tym polu itp.
+- Lis, Zolw, Antylopa mają zamiast metody akcja() wybierają strategie poruszania, więc zamiast zamiast wielu linii jest tylko jedna.
+
+```mermaid
+classDiagram
+    class Zwierze {
+        <<abstract>>
+        -strategiaRuchu : StrategiaRuchu
+        +akcja()
+        +setStrategiaRuchu(StrategiaRuchu)
+        +wejdzNaPole(Pole)
+    }
+    class StrategiaRuchu {
+        <<interface>>
+        +wybierzCel(Zwierze, Swiat) Pole
+    }
+    class RuchLosowy {
+        -przesuniecia : List~Pole~
+        +naSasiedniePole()$ RuchLosowy
+        +skokAntylopy()$ RuchLosowy
+    }
+    class RuchZolwia
+    class RuchOstrozny
+    Zwierze o--> StrategiaRuchu : strategiaRuchu
+    StrategiaRuchu <|.. RuchLosowy
+    StrategiaRuchu <|.. RuchZolwia
+    StrategiaRuchu <|.. RuchOstrozny
+    Zwierze <|-- Wilk
+    Zwierze <|-- Owca
+    Zwierze <|-- Antylopa
+    Zwierze <|-- Zolw
+    Zwierze <|-- Lis
+    Wilk ..> RuchLosowy : naSasiedniePole
+    Owca ..> RuchLosowy : naSasiedniePole
+    Antylopa ..> RuchLosowy : skokAntylopy
+    Zolw ..> RuchZolwia
+    Lis ..> RuchOstrozny
 ```
 
-**Ocena rezultatu.** [Korzyści, koszty i ograniczenia. Czy wzorzec nie jest tu przerostem formy? Co by się musiało zmienić w wymaganiach, żeby się opłacał / przestał opłacać?]
+**Kod po:**
+```java
+public interface StrategiaRuchu {
+	Pole wybierzCel(Zwierze zwierze, Swiat swiat);
+}
+public class RuchOstrozny implements StrategiaRuchu {
+    ...
+	public Pole wybierzCel(Zwierze zwierze, Swiat swiat) {
+		List<Pole> bezpieczne = new ArrayList<>();
+		for (Pole przesuniecie : SASIEDNIE_POLA) {
+			Pole cel = zwierze.getPolozenie().przesun(przesuniecie);
+			if (cel.wGranicach(swiat) && bezpieczne(zwierze, swiat.coStoi(cel.x(), cel.y())))
+				bezpieczne.add(cel);
+		}
+		return bezpieczne.isEmpty() ? null : bezpieczne.get(los.nextInt(bezpieczne.size()));
+	}
+    ...
+}
+public class RuchLosowy implements StrategiaRuchu {
+	@Override
+	public Pole wybierzCel(Zwierze zwierze, Swiat swiat) {
+		while (true) {
+			Pole cel = zwierze.getPolozenie().przesun(przesuniecia.get(los.nextInt(przesuniecia.size())));
+			if (cel.wGranicach(swiat))
+				return cel;
+		}
+	}
+}
+
+public class RuchZolwia implements StrategiaRuchu {
+	@Override
+	public Pole wybierzCel(Zwierze zwierze, Swiat swiat) {
+		while (true) {
+			Pole cel = zwierze.getPolozenie().przesun(SASIEDNIE_POLA.get(los.nextInt(SASIEDNIE_POLA.size())));
+			if (los.nextInt(4) >= SZANSA_NA_RUCH_Z_4)
+				return null;
+			if (cel.wGranicach(swiat))
+				return cel;
+		}
+	}
+}
+
+public Lis(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
+        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
+    }
+	{
+		setStrategiaRuchu(new RuchOstrozny());
+    }
+}
+
+@Override
+	public void akcja() // WSPOLNA AKCJA DLA ZWIERZAT, strategia sama ustala ruch na podstawie juz ustawionej wartosci dla typu zwierzecia
+	{
+		if (wiek > 0)
+		{
+			Pole cel = strategiaRuchu.wybierzCel(this, swiat);
+			if (cel != null)
+				wejdzNaPole(cel);
+		}
+		wiek++;
+	}
+	private void wejdzNaPole(Pole cel)
+	{
+		Organizm przeciwnik = swiat.coStoi(cel.x(), cel.y());
+		if (przeciwnik == null) //nic nie stoi tam (lub organizm trup)
+		{
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			polozenie_x = cel.x();
+			polozenie_y = cel.y();
+			swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie);
+		}
+		else if (przeciwnik.getNazwa() == nazwa) //rozmnazanie zawsze tam bedzie ten zyjacy
+		{
+			if (przeciwnik.getWiek() != 0)
+				rozmnazanie();
+		}
+		else // walka
+		{
+			kolizja(przeciwnik);
+		}
+	}
+```
+
+**Ocena rezultatu.** 
+
+- Znacznie mniej linii kodu w klasach poszczególnych zwierząt i wyodrębniona logika
+- 3 nowe pliki, kazdy rodzaj ruchu to teraz oddzielna klasa, + 1 intefejs i pomocnicza logika dla osobnych pól w klasie Pole
+- Zaczął się robić problem z organizacją plików, więc trzeba uporządkować je w odpowiednie foldery.
 
 ### 4.2. Refaktoryzacja nr N: *wzorzec – krótki tytuł*
 

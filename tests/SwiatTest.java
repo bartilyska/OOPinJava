@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-/** Logika klasy Swiat bez GUI: plansza, coStoi, kolejnosc i przebieg tury, usuwanie martwych, logi, stan czlowieka. */
 class SwiatTest {
 
 	@Test
@@ -51,7 +50,7 @@ class SwiatTest {
 	void coStoiPatrzyNajpierwNaPlansze() {
 		Swiat swiat = SwiatBezOkna.utworz(5, 5);
 		Owca owca = new Owca(1, 2, swiat);
-		swiat.dodajOrganizm(owca); // na liscie, ale bez oznaczenia na planszy
+		swiat.dodajOrganizm(owca);
 		assertNull(swiat.coStoi(1, 2));
 	}
 
@@ -60,7 +59,7 @@ class SwiatTest {
 		Swiat swiat = SwiatBezOkna.utworz(5, 5);
 		swiat.dodajOrganizm(new Wilk(0, 0, swiat));
 		swiat.dodajOrganizm(new Trawa(4, 4, swiat));
-		swiat.ustawOznaczenie(2, 2, 'X'); // smiec, ktory ma zniknac
+		swiat.ustawOznaczenie(2, 2, 'X');
 
 		swiat.aktualizujPlansze();
 
@@ -71,8 +70,8 @@ class SwiatTest {
 
 	@Test
 	void porzadekWiekszaInicjatywaPierwsza() {
-		Wilk wilk = new Wilk(0, 0, null); // inicjatywa 5
-		Owca owca = new Owca(1, 0, null); // inicjatywa 4
+		Wilk wilk = new Wilk(0, 0, null);
+		Owca owca = new Owca(1, 0, null);
 		assertTrue(Swiat.PORZADEK.compare(wilk, owca) < 0);
 		assertTrue(Swiat.PORZADEK.compare(owca, wilk) > 0);
 	}
@@ -91,10 +90,10 @@ class SwiatTest {
 	@Test
 	void wykonajTureSortujeOrganizmyWedlugInicjatywy() {
 		Swiat swiat = SwiatBezOkna.utworz(10, 10);
-		SwiatBezOkna.postaw(swiat, new Zolw(1, 1, swiat), 0);  // inicjatywa 1
-		SwiatBezOkna.postaw(swiat, new Lis(3, 3, swiat), 0);   // 7
-		SwiatBezOkna.postaw(swiat, new Owca(5, 5, swiat), 0);  // 4
-		SwiatBezOkna.postaw(swiat, new Wilk(7, 7, swiat), 0);  // 5
+		SwiatBezOkna.postaw(swiat, new Zolw(1, 1, swiat), 0);
+		SwiatBezOkna.postaw(swiat, new Lis(3, 3, swiat), 0);
+		SwiatBezOkna.postaw(swiat, new Owca(5, 5, swiat), 0);
+		SwiatBezOkna.postaw(swiat, new Wilk(7, 7, swiat), 0);
 
 		swiat.wykonajTure();
 
@@ -134,10 +133,10 @@ class SwiatTest {
 	@Test
 	void organizmZabityWczesniejWTurzeNieWykonujeAkcji() {
 		Swiat swiat = SwiatBezOkna.utworz(10, 10);
-		Lis lis = SwiatBezOkna.postaw(swiat, new Lis(0, 0, swiat), 1);       // inicjatywa 7: rusza pierwszy
-		Trawa trawa = SwiatBezOkna.postaw(swiat, new Trawa(1, 0, swiat), 1); // inicjatywa 0
-		trawa.szansa_zasiania = 100;                                         // gdyby zyla, na pewno by sie rozsiala
-		SwiatBezOkna.postaw(swiat, new Wilk(0, 1, swiat), 1);                // lis omija silniejszego wilka
+		Lis lis = SwiatBezOkna.postaw(swiat, new Lis(0, 0, swiat), 1);
+		Trawa trawa = SwiatBezOkna.postaw(swiat, new Trawa(1, 0, swiat), 1);
+		trawa.szansa_zasiania = 100;
+		SwiatBezOkna.postaw(swiat, new Wilk(0, 1, swiat), 1);
 
 		swiat.wykonajTure();
 
