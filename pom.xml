@@ -32,11 +32,48 @@
     </dependencies>
 
     <build>
-        <!-- Kod zostaje w dotychczasowych katalogach zamiast src/main/java i src/test/java. -->
-        <sourceDirectory>klasy</sourceDirectory>
-        <testSourceDirectory>tests</testSourceDirectory>
+        <!-- Klasy sa w pakiecie domyslnym, ale podzielone na foldery: kazdy folder to osobny katalog zrodel. -->
+        <sourceDirectory>klasy/swiat</sourceDirectory>
+        <testSourceDirectory>tests/swiat</testSourceDirectory>
 
         <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>dodaj-zrodla</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>klasy/organizmy</source>
+                                <source>klasy/zwierzeta</source>
+                                <source>klasy/rosliny</source>
+                                <source>klasy/ruch</source>
+                                <source>klasy/pomocnicze</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>dodaj-testy</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>add-test-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>tests/zwierzeta</source>
+                                <source>tests/rosliny</source>
+                                <source>tests/ruch</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -62,6 +99,15 @@
                 <configuration>
                     <!-- Mockito jako agent JVM (zalecane od Javy 21, inaczej ostrzezenie o self-attach). -->
                     <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                </configuration>
+            </plugin>
+            <!-- Uruchomienie gry: mvn compile exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>MojSwiat</mainClass>
                 </configuration>
             </plugin>
             <plugin>

@@ -1,0 +1,6 @@
+{
+    "code-runner.executorMap": {
+        "java": "cd \"$workspaceRoot\" && mvn -q compile exec:java"
+    },
+    "java.configuration.updateBuildConfiguration": "automatic"
+}
