@@ -6,18 +6,6 @@ abstract public class Organizm {
 	protected Swiat swiat;
 	protected boolean zyje;
 	abstract public void akcja();
-	abstract public void kolizja(Organizm broniacy);
-	public boolean czyOdbilAtak(Organizm atakujacy)
-	{
-		return false;
-	}
-	public boolean czyMozeUciec()
-	{
-		return false;
-	}
-	public void efektPoZjedzeniu(Organizm atakujacy) {}
-	public void rozmnazanie() {}
-	public void ucieczka(Organizm  atakujacy) {}
 	abstract public void wstawMlode(int x, int y, Swiat swiat);
     
 	public Organizm(int polx, int poly, Swiat swiat)

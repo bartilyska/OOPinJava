@@ -48,21 +48,20 @@ abstract public class Zwierze extends Organizm{
 		}
 			wiek++;
 	}
-	@Override
 	public void kolizja(Organizm broniacy)
 	{
-		if (broniacy.czyOdbilAtak(this))
+		if (broniacy instanceof OdbijaAtak obronca && obronca.czyOdbilAtak(this))
 		{
 			utworzLogOdbicie(broniacy);
 		}
-		else if (broniacy.czyMozeUciec())
+		else if (broniacy instanceof MozeUciec uciekinier && uciekinier.czyMozeUciec())
 		{
-			broniacy.ucieczka(this);
+			uciekinier.ucieczka(this);
 		}
 		else if (sila >= broniacy.getSila()) //atakujacy zajmie pozycje broniacego broniacy umiera (atakujacy to zawsze this)
 		{
 			utworzLogWalkaWygrana(broniacy);
-			broniacy.efektPoZjedzeniu(this);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
+			wywolajEfektPoZjedzeniu(broniacy);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
 			polozenie_x=broniacy.getPolozenie_x();
 			polozenie_y=broniacy.getPolozenie_y();
@@ -72,12 +71,16 @@ abstract public class Zwierze extends Organizm{
 		else //broniacy wygral broniacy zostaje na swoim
 		{
 			utworzLogWalkaPrzegrana(broniacy);
-			broniacy.efektPoZjedzeniu(this); //zabicie sie jagod i barszczu
+			wywolajEfektPoZjedzeniu(broniacy); //zabicie sie jagod i barszczu
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
 			swiat.usunOrganizm(this);
 		}
 	}
-	@Override
+	private void wywolajEfektPoZjedzeniu(Organizm zjadany)
+	{
+		if (zjadany instanceof EfektPoZjedzeniu efekt)
+			efekt.efektPoZjedzeniu(this);
+	}
 	public void rozmnazanie()
 	{
 		int kierunekx[] = { 1,-1,0,0,1,-1,-1,1 };

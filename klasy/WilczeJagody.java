@@ -1,5 +1,5 @@
 
-public class WilczeJagody extends Roslina{
+public class WilczeJagody extends Roslina implements EfektPoZjedzeniu{
 	public WilczeJagody(int polX, int polY, Swiat swiat)
 	{
         super(polX, polY, swiat);

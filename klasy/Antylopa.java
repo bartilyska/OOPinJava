@@ -1,5 +1,5 @@
 import java.util.Random;
-public class Antylopa extends Zwierze{
+public class Antylopa extends Zwierze implements MozeUciec{
 	public Antylopa(int polX, int polY, Swiat swiat)
 	{
         super(polX, polY, swiat);

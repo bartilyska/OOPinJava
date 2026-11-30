@@ -1,6 +1,6 @@
 import java.util.Random;
 
-public class Zolw extends Zwierze{
+public class Zolw extends Zwierze implements OdbijaAtak{
 	public Zolw(int polX, int polY, Swiat swiat)
 	{
         super(polX, polY, swiat);

@@ -1,6 +1,6 @@
 import java.util.Random;
 
-public class BarszczSosnowskiego extends Roslina{
+public class BarszczSosnowskiego extends Roslina implements EfektPoZjedzeniu{
 	public BarszczSosnowskiego(int polX, int polY, Swiat swiat)
 	{
         super(polX, polY, swiat);

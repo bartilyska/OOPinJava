@@ -1,5 +1,5 @@
 
-public class Guarana extends Roslina{
+public class Guarana extends Roslina implements EfektPoZjedzeniu{
 	public Guarana(int polX, int polY, Swiat swiat)
 	{
         super(polX, polY, swiat);

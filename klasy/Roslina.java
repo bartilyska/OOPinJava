@@ -48,9 +48,6 @@ abstract public class Roslina extends Organizm{
 		}
 		wiek++;
 	}
-	public void kolizja(Organizm broniacy)
-	{
-	}
 	public void utworzLogRozsianie(int nowapoz_x,int nowapoz_y)
 	{
 		String log= nazwa + " rozsiewa sie z (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ")"+ " na (" +

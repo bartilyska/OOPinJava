@@ -33,38 +33,144 @@
 | 3 | metoda akcja dla zwierząt jak lis zolw antylopa | Ten sam  kod jest zduplikowany w wielu miejscach oraz logika jak sprawdzanie granic planszy, a różnice w roznych klasa nie są wielkie | Strategy | Tak, bo ta sama logika powinna byc wyodrebniona, by nie była powtarzana w każdej dodawanej nowej klasie.|
 | 4 | Konstruktory wczytujące do nawet 10 parametrów | Bardzo długa lista parametrów, że można się pomylić wpisującje w odpowiedniej kolejności | Builder | Tak, aby ułatwić tworzenie obiektów |
 | 5 | Swiat.keyPressed kierunek == "gora" i inne,  | kierunek powinien nie być zapisywany jako string | Command lub zamiana na typ enum | Tak, bo od razu powinno zostać to tak zrobione|
-| 6 | Organizm : czyMozeUciec, czyOdbilAtak, Ucieczka| Rośliny dziedziczą te metody które domyślnie zwracają false lub nic nie robią, a powinny nie być wcale dla nich dostępne| ISP - tylko że to akurat klasy abstrakcyjne, a nie interfejsy| Tak, ponieważ nie powinna być wymuszana zależność od metod które nie są używane |
+| 6 | Organizm : czyMozeUciec, czyOdbilAtak, Ucieczka| Rośliny i inne organizmy dziedziczą te metody które domyślnie zwracają false lub nic nie robią, a powinny nie być wcale dla nich dostępne| ISP - tylko że to akurat klasy abstrakcyjne, a nie interfejsy| Tak, ponieważ nie powinna być wymuszana zależność od metod które nie są używane |
 | 7 | cały projekt| usunięcie zbędnych komentarzy, które służyły do pomocy przy poprawianiu kody z c++ na jave| - | Przy okazji warto się ich pozbyć|
 | 8 | cały projekt| mieszanka nazewnictwa po polsku i angielsku, czasem używany snake case i camelCase |  - | Raczej nie, chyba ze przy okazji |
 | 9 | cały projekt | używanie magicznych liczb zamiast stałych|  - | Może w niektórych miejscach |
 | 10 | metody zwierząt np Zwierze lis zolw | (przeciwnik.getNazwa() == nazwa) porównywanie po stringach zamiast obiektach | -  | Przy okazji punktu 2 powinno to też zostać poprawione |
 | 11 | metody organizmów i świata do logowania | logowanie powinno być we wspolnej logice za pomocą jakiegos wzorca projektowego a nie dla kazdego obiektu osobno | Observer  | Tak poniewaz to uspójni logowanie |
+| 12 | struktura plikow | wszystkie klasy sa w jednym folderze a powinny byc odpowiednio wydzielone | -  | Tak  |
 
 ## 3. Naruszenia zasad SOLID (min. 2)
 
-### 3.1. Naruszenie nr N: *krótki tytuł*
+### 3.1. Naruszenie nr N: Rozbicie abstrakcyjnej klasy Organizm na drobniejsze interfejsy 
 
-**Zasada:** *(SRP / OCP / LSP / ISP / DIP)*
-**Miejsce w kodzie:** *plik, klasa, metody (ew. link do linii w repozytorium)*
+**Zasada:**  ISP 
+**Miejsce w kodzie:** Organizm (metody kolizja, czyOdbilAtak, czyMozeUciec, ucieczka, efektPoZjedzeniu, rozmnazanie) zostaly usuniete na rzecz nowych interfejsow ktore implementują odpowiednie zwierzęta Antylopa, Barszcz, Guarana, Wilez Jagody i Zolw (EfektPoZjedzeniu, MozeUciec, OdbijaAtak), Roslina.kolizja, Zwierze.kolizja
 
-**Opis problemu.** [Co dokładnie jest nie tak i dlaczego to łamie wskazaną zasadę. Jakie są konkretne skutki: np. „dodanie nowego typu zamówienia wymaga edycji metody `calculate()` w 4 miejscach”, „nie da się przetestować klasy bez prawdziwej bazy danych”.]
+**Opis problemu.** Klasa bazowa Organizm deklaruje metody z których korzystają tylko niektóre gatunki, a pozostałe dziedziczą je z pustymi implementacjami. Metody rozmnazanie i kolizja zostały przeniesione tylko do zwierząt, a na poszczególne dla wyżej wymienionych zwierząt stworzono interfejsy osobne i je w nich zaimplementowano.
 
 **Kod przed:**
-```
-[fragment]
+```java
+abstract public class Organizm {
+    ...
+	abstract public void kolizja(Organizm broniacy);
+	public boolean czyOdbilAtak(Organizm atakujacy)
+	{
+		return false;
+	}
+	public boolean czyMozeUciec()
+	{
+		return false;
+	}
+	public void efektPoZjedzeniu(Organizm atakujacy) {}
+	public void rozmnazanie() {}
+	public void ucieczka(Organizm  atakujacy) {}
+    ...
+}
+
+	@Override
+	public void kolizja(Organizm broniacy)
+	{
+		if (broniacy.czyOdbilAtak(this))
+		{
+			utworzLogOdbicie(broniacy);
+		}
+		else if (broniacy.czyMozeUciec())
+		{
+			broniacy.ucieczka(this);
+		}
+		else if (sila >= broniacy.getSila()) //atakujacy zajmie pozycje broniacego broniacy umiera (atakujacy to zawsze this)
+		{
+			utworzLogWalkaWygrana(broniacy);
+			broniacy.efektPoZjedzeniu(this);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			polozenie_x=broniacy.getPolozenie_x();
+			polozenie_y=broniacy.getPolozenie_y();
+			swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie); //czyli broniacego zostanie nadpisane
+			swiat.usunOrganizm(broniacy);
+		}
+		else //broniacy wygral broniacy zostaje na swoim
+		{
+			utworzLogWalkaPrzegrana(broniacy);
+			broniacy.efektPoZjedzeniu(this); //zabicie sie jagod i barszczu
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			swiat.usunOrganizm(this);
+		}
+	}
+
 ```
 
 **Refaktoryzacja.** [Jakie kroki wykonałeś(-aś): wydzielenie klasy / interfejsu, odwrócenie zależności itd. Jeśli stosowałeś(-aś) nazwane refaktoryzacje (Extract Class, Extract Interface, Replace Conditional with Polymorphism…), podaj je.]
 
+1. Wydzielenie z klasy Organizm 3 malych interfejsow i ich odpowiednia implementacja 
+2. Metody kolizja i rozmnazanie zostaly przeniesione by tylko zwierzeta je nadpisywaly a nie rosliny
+3. Zmiana korzystajacej metody Zwierze kolizja by korzystala odpowiednio z nowych metod
+
 **Kod po:**
-```
-[fragment]
+```java
+// W klasie Organizm nie ma juz tych metod 
+public interface MozeUciec {
+	boolean czyMozeUciec();
+
+	void ucieczka(Organizm atakujacy); 
+}
+public interface EfektPoZjedzeniu {
+	void efektPoZjedzeniu(Organizm atakujacy); 
+}
+
+public interface OdbijaAtak {
+	boolean czyOdbilAtak(Organizm atakujacy); 
+}
+
+public class Zolw extends Zwierze implements OdbijaAtak { ... }
+public class Antylopa extends Zwierze implements MozeUciec { ... }
+public class Guarana extends Roslina implements EfektPoZjedzeniu { ... }
+
+public void kolizja(Organizm broniacy)
+	{
+		if (broniacy instanceof OdbijaAtak obronca && obronca.czyOdbilAtak(this))
+		{
+			utworzLogOdbicie(broniacy);
+		}
+		else if (broniacy instanceof MozeUciec uciekinier && uciekinier.czyMozeUciec())
+		{
+			uciekinier.ucieczka(this);
+		}
+		else if (sila >= broniacy.getSila()) //atakujacy zajmie pozycje broniacego broniacy umiera (atakujacy to zawsze this)
+		{
+			utworzLogWalkaWygrana(broniacy);
+			wywolajEfektPoZjedzeniu(broniacy);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			polozenie_x=broniacy.getPolozenie_x();
+			polozenie_y=broniacy.getPolozenie_y();
+			swiat.ustawOznaczenie(polozenie_x, polozenie_y, oznaczenie); //czyli broniacego zostanie nadpisane
+			swiat.usunOrganizm(broniacy);
+		}
+		else //broniacy wygral broniacy zostaje na swoim
+		{
+			utworzLogWalkaPrzegrana(broniacy);
+			wywolajEfektPoZjedzeniu(broniacy); //zabicie sie jagod i barszczu
+			swiat.usunOznaczenie(polozenie_x, polozenie_y);
+			swiat.usunOrganizm(this);
+		}
+	}
+	private void wywolajEfektPoZjedzeniu(Organizm zjadany)
+	{
+		if (zjadany instanceof EfektPoZjedzeniu efekt)
+			efekt.efektPoZjedzeniu(this);
+	}
+
 ```
 
 **Diagram klas przed / po** *(UML lub szkic – polecane)*:
-[obraz lub opis]
+Zaimplementowano te nowe interfejsy do odpowiednich klas, zmniejszono liczbe metod w Organizm
 
 **Ocena rezultatu.** [Co się poprawiło? Jaki jest koszt (więcej klas, większa złożoność)? Czy pojawiły się nowe problemy?]
+
+1. Klasa Organizm ma teraz tylko te metody ktore faktycznie sa wspolne dla wszystkich organizmow, a zdolnosci danego typu zwierzecia , czy rosliny widac juz dzięki implements.
+2. Koszt to 3 no male interfejsy.
+3. Zysk gdy pojawialo by sie wiecej organizmow o tych zdolnosciach bo bardzo latwo je teraz wykorzystac.
 
 ### 3.2. Naruszenie nr N: *krótki tytuł*
 
