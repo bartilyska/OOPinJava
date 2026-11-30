@@ -3,7 +3,8 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Lis: losowe sasiednie pole, ale nigdy pole zajete przez silniejszy organizm innego gatunku.
+ * Lis: losowe sasiednie pole, ale nigdy pole zajete przez silniejszy organizm
+ * innego gatunku.
  * Gdy takiego pola nie ma, zostaje na miejscu.
  */
 public class RuchOstrozny implements StrategiaRuchu {
@@ -34,8 +35,6 @@ public class RuchOstrozny implements StrategiaRuchu {
 	}
 
 	private static boolean bezpieczne(Zwierze zwierze, Organizm naPolu) {
-		return naPolu == null
-				|| naPolu.getNazwa() == zwierze.getNazwa()
-				|| zwierze.getSila() >= naPolu.getSila();
+		return naPolu == null || naPolu.getNazwa() == zwierze.getNazwa() || zwierze.getSila() >= naPolu.getSila();
 	}
 }
