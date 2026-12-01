@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -149,12 +150,39 @@ class SwiatTest {
 	@Test
 	void zdarzeniaOrganizmowTrafiajaDoLogowWKolejnosci() {
 		Swiat swiat = SwiatBezOkna.utworz(5, 5);
+		List<String> logi = new ArrayList<>();
+		swiat.getZrodloZdarzen().dodajObserwatora(new DziennikZdarzen(logi));
 		Wilk wilk = SwiatBezOkna.postaw(swiat, new Wilk(1, 1, swiat), 1);
 		Owca owca = SwiatBezOkna.postaw(swiat, new Owca(2, 1, swiat), 1);
 		swiat.getZrodloZdarzen().powiadom(Zdarzenie.wlasne(TypZdarzenia.ROZMNOZENIE, wilk));
 		swiat.getZrodloZdarzen().powiadom(Zdarzenie.miedzy(TypZdarzenia.WYGRANA_WALKA, wilk, owca));
 		assertEquals(List.of("Wilk (2,2) rozmnozyl sie", "Wilk (2,2) atakuje Owca (3,2) i wygrywa"),
-				SwiatBezOkna.logi(swiat));
+				logi);
+	}
+
+	@Test
+	void zaludnijLosowoStawiaCzlowiekaIPoDziesiecOrganizmowNaKazde50Pol() {
+		Swiat swiat = new Swiat(20, 10);
+
+		swiat.zaludnijLosowo();
+
+		assertEquals(1 + 4 * 10, swiat.getOrganizmy().size());
+		assertEquals(1, swiat.getOrganizmy().stream().filter(o -> o instanceof Czlowiek).count());
+		assertEquals(41, swiat.getOrganizmy().stream().map(Organizm::getPolozenie).distinct().count());
+	}
+
+	@Test
+	void wyczyscUstawiaNowyRozmiarIUsuwaOrganizmy() {
+		Swiat swiat = SwiatBezOkna.utworz(5, 5);
+		SwiatBezOkna.postaw(swiat, new Wilk(1, 1, swiat), 1);
+
+		swiat.wyczysc(9, 8, 6);
+
+		assertEquals(9, swiat.getRozmiar_x());
+		assertEquals(8, swiat.getRozmiar_y());
+		assertEquals(6, swiat.getCooldownMoc());
+		assertTrue(swiat.getOrganizmy().isEmpty());
+		assertEquals('.', swiat.getOznaczenie(8, 7));
 	}
 
 	@Test

@@ -263,33 +263,241 @@ classDiagram
 **Ocena rezultatu.** [Co się poprawiło? Jaki jest koszt (więcej klas, większa złożoność)? Czy pojawiły się nowe problemy?]
 
 1. Klasa Organizm ma teraz tylko te metody ktore faktycznie sa wspolne dla wszystkich organizmow, a zdolnosci danego typu zwierzecia , czy rosliny widac juz dzięki implements.
-2. Koszt to 3 no male interfejsy.
+2. Koszt to 3 male interfejsy.
 3. Zysk gdy pojawialo by sie wiecej organizmow o tych zdolnosciach bo bardzo latwo je teraz wykorzystac.
 4. Sprawdzanie typu zwierzęcia przez instanceof.
 
-### 3.2. Naruszenie nr 2: 
+### 3.2. Naruszenie nr 2: SRP - podział klasy Swiat na drobniejsze
 
-**Zasada:** *(SRP / OCP / LSP / ISP / DIP)*
-**Miejsce w kodzie:** *plik, klasa, metody (ew. link do linii w repozytorium)*
+**Zasada:** SRP
+**Miejsce w kodzie:** Klasa Swiat ( ok. 620 linii na początku), dodano dodatkowe 3 klasy wyorebniajace logike: OknoSwiata -GUI, SterowanieSwiata- obsluga klawiatury i kliekniec myszką na pola, PlikSwiata - zapis i odczyt z pliku stanu gry
 
-**Opis problemu.** [Co dokładnie jest nie tak i dlaczego to łamie wskazaną zasadę. Jakie są konkretne skutki: np. „dodanie nowego typu zamówienia wymaga edycji metody `calculate()` w 4 miejscach”, „nie da się przetestować klasy bez prawdziwej bazy danych”.]
+**Opis problemu.** 
+Klasa Swiat to był God Class i obslugiwał funkcjonalności, które powinny być rozdzielone na więcej klas: 
+- obsługa GUI - tworzenie Framea i jego stylowanie
+- obsluga myszki i klawiatury
+- symulacja rund
+- wczyt z i do pliku
+Dodatkowo odbywala się w nim logika tworząca plansze, losująca organimy startowe i to jeszcze w konstruktorze ( co nalezalo wyodrebnic do osobnej metody), a organizmy dostawaly referencje do calej klasy swiat razem z zawartym w niej GUI.
 
 **Kod przed:**
-```
-[fragment]
+```java
+//tak na prawde cala klasa Swiat z wszystkimi metodami
+
+public class Swiat implements ActionListener, KeyListener {
+	private ArrayList<ArrayList<Character>> plansza;   // symulacja
+	private ArrayList<Organizm> organizmy;
+	private ArrayList<String> logi;                    
+	private JFrame frame = new JFrame(...);             // GUI
+	private JButton[][] pola;
+	...
+	public Swiat(int x, int y) { //losowanie organizmow tworzenie mapy (konstruktor na 100 linii)
+	}
+	public void wykonajTure() { ... }                   // symulacja
+	public void aktualizujFrame() { ... }               // GUI
+	public void zapiszDoPliku() {                       // zapis do pliku
+	}
+	public void wczytZPliku() { ... }                   // odczyt z pliku
+	public void keyPressed(KeyEvent e) { ... }          // sterowanie przez klawiature
+	public void actionPerformed(ActionEvent e) { ... }  // sterowanie po kliknieciu myszka
+
 ```
 
 **Refaktoryzacja.** [Jakie kroki wykonałeś(-aś): wydzielenie klasy / interfejsu, odwrócenie zależności itd. Jeśli stosowałeś(-aś) nazwane refaktoryzacje (Extract Class, Extract Interface, Replace Conditional with Polymorphism…), podaj je.]
+- Wydzielenie 3 nowych klas według podziału do zmian (Jeśli zmieni się coś w danym aspekcie pjektu wystarczy edytować daną klasę): OknoSwiata - GUI SterowanieSwiata - obsluga dzialan uzytkownika PlikSwiata - obsluga wpisu i zczytu z pliku, a w klasie Swiat pozostawienie logiki do obslugi tur (Extract Class)
+- Extract Method - pozbycie sie 100 liniowego konstruktora klasy Swiat przez wyodrebnienie metody na tworzenie planszy i losowanie organizmow.
+- Przyciski otrzymały lambdy wywołujące konkretne metody sterowania, przez co zniknęła podwójna pętla szukająca który przycisk został wciśnięty.
 
 **Kod po:**
-```
-[fragment]
+```java 
+
+// wywolanie z main
+Swiat swiat = new Swiat(rozmiar_x, rozmiar_y);
+swiat.zaludnijLosowo(); // juz przeniesiono z konstruktora swiata
+OknoSwiata okno = new OknoSwiata(swiat); // osobna klasa z GUI
+swiat.wykonajTure(); // dalej logika tur...
+swiat.aktualizujPlansze();
+okno.odswiez();
+
+public class OknoSwiata // klasa z GUI
+{
+	private final Swiat swiat;
+	private final SterowanieSwiata sterowanie;
+	private ArrayList<String> logi = new ArrayList<>();
+
+	private JFrame frame = new JFrame("Bartosz Lyskanowski 198051");
+	private JPanel mapa = new JPanel();
+	private JPanel zdarzenia = new JPanel();
+	private JTextArea logi_plansza = new JTextArea();
+	private JPanel panel_na_sterowanie = new JPanel();
+	private JButton[][] pola;
+	private JButton[] guziki_sterowania;
+
+	...// tworzenie frame'a odpowiednie dzialanie guzików, miejsca na logi, ustawianie kolorów i layoutu strony itp. (Nie warto było dalej rozbijać lepiej żeby niewielkie GUI było razem w jednej klasie niż rozbite na tą skale projektu.)
+}
+
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.PrintWriter;
+import javax.swing.JOptionPane;
+
+public class SterowanieSwiata implements KeyListener
+{
+	private final Swiat swiat;
+	private final OknoSwiata okno;
+
+	public SterowanieSwiata(Swiat swiat, OknoSwiata okno)
+	{
+		this.swiat = swiat;
+		this.okno = okno;
+	}
+	@Override
+	public void keyTyped(KeyEvent e)
+	{
+	}
+	@Override
+	public void keyPressed(KeyEvent e)  // obsluga klawiatury
+	{
+	...
+	}
+	@Override
+	public void keyReleased(KeyEvent e)
+	{
+	}
+	public void uzyjMocy() //sterowanie mocą 
+	{
+		if(swiat.getCooldownMoc()==0)
+		{
+			swiat.setCooldownMoc(10);
+			okno.aktualizujPrzyciskMocy();
+		}
+	}
+	public void zapiszDoPliku() //zlec zapis
+	{ ...
+	}
+	public void wczytZPliku() //zlec wczyt 
+	{...
+	}
+	public void kliknietoPole(int x, int y) // obsluga logiki po kliknieciu guzika
+	{
+	    ....
+		String[] wybor = {"Wilk", "Owca", "Lis", "Zolw", "Antylopa", "Trawa", "Mlecz", "Guarana", "WilczeJagody", "BarszczSosnowskiego"};
+		int opcja = JOptionPane.showOptionDialog (null, "Co wstawic", "Dodaj organizm:",
+				JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, wybor, wybor[0]);
+		...
+		switch(opcja)
+		{
+			...
+		}
+		swiat.dodajOrganizmNaPlansze(org);
+		okno.dodajOrganizmNaWidocznaPlansze(org);
+	}
+}
+
+public final class PlikSwiata // logika wczytu i zapisu do pliku 
+{
+	private PlikSwiata()
+	{
+	}
+	public static void zapisz(Swiat swiat, PrintWriter zapis)
+	{
+		zapis.println(swiat.getRozmiar_x()+" "+swiat.getRozmiar_y()+" "+swiat.getCooldownMoc());
+		for (Organizm org : swiat.getOrganizmy())
+		{
+			String linia = org.getNazwa() + " " + org.getPolozenie_x() + " " + org.getPolozenie_y() + " " +
+					org.getWiek() + " " + org.getSila() + " " + org.getInicjatywa() + " " + org.getOznacznie();
+			if (org instanceof Czlowiek czlowiek)
+				linia += " " + czlowiek.getIleJeszczeMocy();
+			zapis.println(linia);
+		}
+	}
+	public static void wczytaj(Swiat swiat, BufferedReader wczyt) throws IOException
+	{
+		String[] rozbicie = wczyt.readLine().split(" ");
+		int rozmiar_x = Integer.parseInt(rozbicie[0]);
+		int rozmiar_y = Integer.parseInt(rozbicie[1]);
+		int cooldown_mocy = Integer.parseInt(rozbicie[2]);
+		swiat.wyczysc(rozmiar_x, rozmiar_y, cooldown_mocy);
+		String linia;
+		while ((linia = wczyt.readLine()) != null)
+		{
+		  ...
+		}
+		swiat.aktualizujPlansze();
+	}
+}
+
+// Klasa Swiat odpowiada teraz za obsluge przygotowanie obiektow i logiki tur
 ```
 
 **Diagram klas przed / po** *(UML lub szkic – polecane)*:
-[obraz lub opis]
+
+Szkic po zmianie, wczesniej wszystko bylo w klasie Swiat. Poglądowy diagram nie zawiera wszystkich metod getterow/setterów mniej waznych itp.
+
+```mermaid
+classDiagram
+    class Swiat {
+        -plansza
+        -organizmy : List~Organizm~
+        -zrodloZdarzen : ZrodloZdarzen
+        +zaludnijLosowo()
+        +wyczysc(int, int, int)
+        +wykonajTure()
+        +aktualizujPlansze()
+        +getOrganizmy() List~Organizm~
+        +getOznaczenie(int, int) char
+    }
+    class OknoSwiata {
+        -swiat : Swiat
+        -logi : List~String~
+        -frame : JFrame
+        -pola : JButton[][]
+        +odswiez()
+        +poWczytaniu()
+        +dodajOrganizmNaWidocznaPlansze(Organizm)
+        +aktualizujPrzyciskMocy()
+        +dodajLog(String)
+    }
+    class SterowanieSwiata {
+        -swiat : Swiat
+        -okno : OknoSwiata
+        +keyPressed(KeyEvent)
+        +uzyjMocy()
+        +zapiszDoPliku()
+        +wczytZPliku()
+        +kliknietoPole(int, int)
+    }
+    class KeyListener {
+        <<interface>>
+    }
+    class PlikSwiata {
+        +zapisz(Swiat, PrintWriter)$
+        +wczytaj(Swiat, BufferedReader)$
+    }
+    class MojSwiat {
+        +main(String[])$
+    }
+    OknoSwiata --> Swiat : wyswietla
+    OknoSwiata --> SterowanieSwiata : przekazuje zdarzenia
+    SterowanieSwiata ..|> KeyListener
+    SterowanieSwiata --> Swiat : wysyła akcje uzytkownika
+    SterowanieSwiata --> OknoSwiata : przerowuje po ruchu
+    SterowanieSwiata ..> PlikSwiata : zapis / odczyt
+    PlikSwiata ..> Swiat : przesyla odczytane dane
+    MojSwiat ..> Swiat : tworzy
+    MojSwiat ..> OknoSwiata : tworzy
+```
 
 **Ocena rezultatu.** [Co się poprawiło? Jaki jest koszt (więcej klas, większa złożoność)? Czy pojawiły się nowe problemy?]
+
+- Klasa Swiat zmalała o 400 linii i nie importuje juz elementów graficznych ze Swinga (została głownie obsluga tur, gettery, settery)
+- Swiat nie jest juz zalezny od okna z GUI.
+- 3 nowe klasy, na pewno latwiej jednak jest sie w nich odnalezc niz wielkim pliku z wszystkim
+- Dodano kilka metod publicznych do Swiat zeby pozostale klasy mogly pobierac odpowiednie dane z logiki swiata.
+- Mozliwe by było jeszcze większe rozbicie na osobne klasy, lecz przy tej skali projektu byłby to przerost formy, a raczej wystarcz ze klasa ma miec powod do zmiany przy zmianiefaktycznie danej funkcjonalnosci (w tym przypadku zmiany np ogólnie GUI), nie ma sensu raczej rozbijać całego gui na jeszcze mniejsze komponenty z drobniejszych klas.
 
 ## 4. Refaktoryzacje ze wzorcami projektowymi (min. 2)
 
@@ -937,7 +1145,7 @@ organizmy.add(budowniczy.polozenie(x, y).swiat(this).wiek(wiek).sila(sila).inicj
 | Przypadek | Sposób weryfikacji (testy jednostkowe, testy charakteryzujące, uruchomienie scenariusza, porównanie wyjścia) | Wynik |
 |-----------|---------------------------------------------------------------------------------------------------------------|-------|
 | 3.1 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom.  | testy przechodzą brak zmian wizualnych  |
-| 3.2 | | |
+| 3.2 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą - szczególne skupienie na poprawnej obsłudze klawiatury, wczytu i zapisu do pliku|
 | 4.1 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą brak zmian wizualnych |
 | 4.2 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą, logi w konsoli odpowiadają wyświetlanym w aplikacji|
 | 4.3 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą, obiekty są odpowiednio tworzone przy wczytaniu z plików |
@@ -955,6 +1163,17 @@ organizmy.add(budowniczy.polozenie(x, y).swiat(this).wiek(wiek).sila(sila).inicj
 ## 7. Wnioski
 
 - Czego nauczyła Cię ta refaktoryzacja?
+
+Zdecydowanie lepiej byłoby wcześniej dobrze zaprojektować system niż bawić się w refactor, w szczególności bardzo dużych klas ( w tym przypadku 600 ale mogłoby być więcej w większym projekcie). Drobne refactory są proste, ale duże są o wiele bardziej czasochlonne.
+
 - Które zmiany były najbardziej opłacalne, a które okazały się zbędne lub kosztowne?
+
+Wydaje się że najbardziej przydała się zmiana 3.2 zeby rozbić największą klase Swiat na kilka mniejszych, lecz była raczej najbardziej kosztowna i można było by ją jeszcze bardziej próbować refaktorować, w szczególności na poziomie metod w tych mniejszych klasach. Dodanie Buildera nie zmieniło raczej dużo, gdyż wykorzystywanie tych długich konstruktorów było i tak w jednej funkcji skupione, więc było by nie aż tak ciężko zlokalizować ten błąd. Zmiana taka jak w 3.1 polegająca na wprowadzeniu drobnych interfejsów na pewno znacząco wpływa na czytelność koduw kilku jego miejscach (chociaż może nie najważniejszych dla całości projektu), chociaż trzeba przy większych projektach pamiętać o istnieniu takich interfejsów
+
 - Czego świadomie nie zmieniasz i dlaczego?
+
+Zachowania nie zmieniam, ponieważ zadanie polega na refactorze. Z czystości kodu to zostały pozostałości po sposobie pisania na 1 roku: długie klamry zamiast np od razu po pętli for, wiele magicznych liczb i używanie w niektórych miejscach stringów zamiast np. enumów. Dokładając nowy kod, lub przy okazji zmian warto jest to poprawiać, lecz w większej skali projektu osobne zmienianie takich rzeczy to może być troche strata czasu, a poza tym łatwo jest coś popsuć przy takich niepozornych zmianach lub coś przeoczyć, i zamiast odpowiedniego refaktoru mamy wtedy buga w kodzie. 
+
 - Co byś zrobił(-a) inaczej, projektując ten system od początku?
+
+Zdecydowanie dodanie mavena, podziału na package odpowiedniego i folderu z testami. Wcześniej tego nie było a to jednak ułatwia prace, gdy przybywa plików ( w trakcie tego refaktoru już wiele przybyło ) + testy zawsze zapewniają, że coś działa bez odpalania aplikacji za każdym razem. Jeśli chodzi o sam projekt klas to wydzielenie logiki z klasy Swiat, Organizmy jeszcze były całkiem nieźle wydzielone, jedynie logika wymagała by używania takich jak użyte wzorce do pomocy w logowaniu, czy strategii, aby nie powtarzać dla każdego organizmu tych samych linii kodu. Warto chyba też zacząć prace od tworzenia/obmyślenia klas abstrakcyjnych i interfejsów, a potem ich wykorzystywanie, ponieważ sam diagram klas bez interfejsów kończy się bez takiej segregacji odpowiedniej.

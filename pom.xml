@@ -56,6 +56,8 @@
                                 <source>klasy/ruch</source>
                                 <source>klasy/pomocnicze</source>
                                 <source>klasy/zdarzenia</source>
+                                <source>klasy/gui</source>
+                                <source>klasy/zapis</source>
                             </sources>
                         </configuration>
                     </execution>
@@ -72,6 +74,7 @@
                                 <source>tests/rosliny</source>
                                 <source>tests/ruch</source>
                                 <source>tests/zdarzenia</source>
+                                <source>tests/zapis</source>
                             </sources>
                         </configuration>
                     </execution>

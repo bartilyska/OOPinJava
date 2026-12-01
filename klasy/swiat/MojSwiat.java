@@ -13,12 +13,13 @@ public class MojSwiat {
             	JOptionPane.showMessageDialog(null, "Podaj liczby wieksze niz 7 ","Jeszcze raz", JOptionPane.INFORMATION_MESSAGE);
         }
         Swiat swiat = new Swiat(rozmiar_x, rozmiar_y);
+        swiat.zaludnijLosowo();
+        OknoSwiata okno = new OknoSwiata(swiat);
         swiat.getZrodloZdarzen().dodajObserwatora(new KonsolaZdarzen());
         swiat.wykonajTure();
         swiat.aktualizujPlansze();
         //swiat.rysujSwiat();
-        swiat.aktualizujFrame();
-        swiat.wypiszLogiIUsun();
+        okno.odswiez();
         //swiat.wypiszOrganizmy(); //pierwsza tura potem na klikniecie strzalek kolejne sie wykonuja
     }
 }
