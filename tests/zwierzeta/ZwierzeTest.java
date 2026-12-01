@@ -1,11 +1,12 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -64,7 +65,7 @@ class ZwierzeTest {
 
 		assertEquals(3, owca.getPolozenie_x());
 		verify(swiat, never()).usunOrganizm(any());
-		verify(swiat).dodajLog(contains("odbija atak"));
+		assertEquals(List.of(TypZdarzenia.ODBICIE_ATAKU), SwiatAtrapa.typyZdarzen(swiat));
 	}
 
 	@Test

@@ -2,11 +2,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -72,7 +72,7 @@ class EfektyRoslinTest {
 		verify(swiat).usunOznaczenie(4, 5);
 		verify(swiat).usunOrganizm(czlowiek);
 		verify(swiat, never()).usunOrganizm(trawa);
-		verify(swiat, times(2)).dodajLog(contains("zabija"));
+		assertEquals(List.of(TypZdarzenia.ZABICIE, TypZdarzenia.ZABICIE), SwiatAtrapa.typyZdarzen(swiat));
 		assertEquals(2, barszcz.getWiek());
 	}
 

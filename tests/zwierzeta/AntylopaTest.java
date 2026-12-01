@@ -1,11 +1,12 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.verify;
 
 import java.util.HashSet;
 import java.util.Set;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,7 @@ class AntylopaTest {
 		verify(swiat).usunOznaczenie(4, 5);
 		verify(swiat).ustawOznaczenie(5, 5, 'W');
 		verify(swiat).ustawOznaczenie(6, 5, 'A');
-		verify(swiat).dodajLog(contains("uciekla"));
+		assertEquals(List.of(TypZdarzenia.UCIECZKA), SwiatAtrapa.typyZdarzen(swiat));
 	}
 
 	@Test

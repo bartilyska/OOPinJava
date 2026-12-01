@@ -43,6 +43,14 @@ abstract public class Organizm {
 	{
 		polozenie_y = pozy;
 	}
+	public Pole getPolozenie()
+	{
+		return new Pole(polozenie_x, polozenie_y);
+	}
+	protected void zglos(Zdarzenie zdarzenie)
+	{
+		swiat.getZrodloZdarzen().powiadom(zdarzenie);
+	}
 	public int getWiek()
 	{
 		return wiek;

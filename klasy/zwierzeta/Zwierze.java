@@ -17,10 +17,6 @@ abstract public class Zwierze extends Organizm{
 	{
 		this.strategiaRuchu = strategiaRuchu;
 	}
-	public Pole getPolozenie()
-	{
-		return new Pole(polozenie_x, polozenie_y);
-	}
 	@Override
 	public void akcja()
 	{
@@ -56,7 +52,7 @@ abstract public class Zwierze extends Organizm{
 	{
 		if (broniacy instanceof OdbijaAtak obronca && obronca.czyOdbilAtak(this))
 		{
-			utworzLogOdbicie(broniacy);
+			zglos(Zdarzenie.miedzy(TypZdarzenia.ODBICIE_ATAKU, this, broniacy));
 		}
 		else if (broniacy instanceof MozeUciec uciekinier && uciekinier.czyMozeUciec())
 		{
@@ -64,7 +60,7 @@ abstract public class Zwierze extends Organizm{
 		}
 		else if (sila >= broniacy.getSila()) //atakujacy zajmie pozycje broniacego broniacy umiera (atakujacy to zawsze this)
 		{
-			utworzLogWalkaWygrana(broniacy);
+			zglos(Zdarzenie.miedzy(TypZdarzenia.WYGRANA_WALKA, this, broniacy));
 			wywolajEfektPoZjedzeniu(broniacy);//this to atakujacy ktoremu trzeba zwiekszyc sile jak to guarana
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
 			polozenie_x=broniacy.getPolozenie_x();
@@ -74,7 +70,7 @@ abstract public class Zwierze extends Organizm{
 		}
 		else //broniacy wygral broniacy zostaje na swoim
 		{
-			utworzLogWalkaPrzegrana(broniacy);
+			zglos(Zdarzenie.miedzy(TypZdarzenia.PRZEGRANA_WALKA, this, broniacy));
 			wywolajEfektPoZjedzeniu(broniacy); //zabicie sie jagod i barszczu
 			swiat.usunOznaczenie(polozenie_x, polozenie_y);
 			swiat.usunOrganizm(this);
@@ -100,38 +96,9 @@ abstract public class Zwierze extends Organizm{
 				wstawMlode(dziecko_x, dziecko_y,swiat);
 				swiat.ustawOznaczenie(dziecko_x, dziecko_y, oznaczenie);
 				czy_rozmnozono = true;
-				utworzLogRozmnozenie();
+				zglos(Zdarzenie.wlasne(TypZdarzenia.ROZMNOZENIE, this));
 				break;
 			}
 		}
-	}
-	public void utworzLogOdbicie(Organizm broniacy)
-	{
-		String log = broniacy.getNazwa() + " (" + (broniacy.getPolozenie_x() + 1) + "," +  (broniacy.getPolozenie_y() + 1) +
-			") odbija atak " + nazwa +"(" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ")";
-		swiat.dodajLog(log);
-	}
-	public void utworzLogWalkaWygrana(Organizm broniacy)
-	{
-		String log = nazwa + " (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ") atakuje " + broniacy.getNazwa() +
-			" (" + (broniacy.getPolozenie_x()+1) + "," + (broniacy.getPolozenie_y()+1) + ") i wygrywa";
-		swiat.dodajLog(log);
-	}
-	public void  utworzLogWalkaPrzegrana(Organizm broniacy)
-	{
-		String log = nazwa + " (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ") atakuje " + broniacy.getNazwa() +
-			" (" + (broniacy.getPolozenie_x()+1) + "," + (broniacy.getPolozenie_y()+1) + ") i od niego ginie";
-		swiat.dodajLog(log);
-	}
-	public void  utworzLogRozmnozenie()
-	{
-		String log = nazwa + " (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ") rozmnozyl sie";
-		swiat.dodajLog(log);
-	}
-	public void  utworzLogUcieczka(Organizm atakujacy)
-	{
-		String log = nazwa + " uciekla na (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ") przed " + atakujacy.getNazwa() +
-			" z ("+(atakujacy.getPolozenie_x()+1)+","+(atakujacy.getPolozenie_y()+1)+")";
-		swiat.dodajLog(log);
 	}
 }

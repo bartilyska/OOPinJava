@@ -1,10 +1,11 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -26,7 +27,7 @@ class RoslinaTest {
 		int x = mloda.getValue().getPolozenie_x(), y = mloda.getValue().getPolozenie_y();
 		assertEquals(1, Math.abs(x - 5) + Math.abs(y - 5), "mloda roslina na sasiednim polu");
 		verify(swiat).ustawOznaczenie(x, y, 'T');
-		verify(swiat).dodajLog(contains("rozsiewa sie"));
+		assertEquals(List.of(TypZdarzenia.ROZSIANIE), SwiatAtrapa.typyZdarzen(swiat));
 		assertEquals(2, trawa.getWiek());
 	}
 

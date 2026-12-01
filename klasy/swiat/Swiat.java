@@ -25,6 +25,7 @@ public class Swiat implements ActionListener,KeyListener
 	private ArrayList<ArrayList<Character>> plansza = new ArrayList<>();
 	private ArrayList<Organizm> organizmy = new ArrayList<>();
 	private ArrayList<String> logi = new ArrayList<>();
+	private ZrodloZdarzen zrodloZdarzen = new ZrodloZdarzen();
 	private int rozmiar_x;
 	private int rozmiar_y;
 	private String kierunek_czlowieka;
@@ -44,6 +45,7 @@ public class Swiat implements ActionListener,KeyListener
 		rozmiar_y=y;
 		kierunek_czlowieka="";
 		cooldown_mocy=0;
+		zrodloZdarzen.dodajObserwatora(new DziennikZdarzen(logi));
 		for (int i = 0; i < rozmiar_y; i++) 
 		{
             plansza.add(new ArrayList<Character>());
@@ -344,9 +346,9 @@ public class Swiat implements ActionListener,KeyListener
 	{
 		plansza.get(y).set(x,'.');
 	}
-	public void dodajLog(String log)
+	public ZrodloZdarzen getZrodloZdarzen()
 	{
-		logi.add(log);
+		return zrodloZdarzen;
 	}
 	public void wypiszLogiIUsun()
 	{

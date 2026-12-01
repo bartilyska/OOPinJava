@@ -40,7 +40,7 @@ public class Mlecz extends Roslina{
 						Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 						if (przeciwnik == null) //nic nie stoi tam
 						{
-							utworzLogRozsianie(nowapoz_x, nowapoz_y);
+							zglos(Zdarzenie.naPole(TypZdarzenia.ROZSIANIE, this, new Pole(nowapoz_x, nowapoz_y)));
 
 							wstawMlode(nowapoz_x, nowapoz_y, swiat);
 							swiat.ustawOznaczenie(nowapoz_x, nowapoz_y, oznaczenie);

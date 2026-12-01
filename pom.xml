@@ -55,6 +55,7 @@
                                 <source>klasy/rosliny</source>
                                 <source>klasy/ruch</source>
                                 <source>klasy/pomocnicze</source>
+                                <source>klasy/zdarzenia</source>
                             </sources>
                         </configuration>
                     </execution>
@@ -69,6 +70,7 @@
                                 <source>tests/zwierzeta</source>
                                 <source>tests/rosliny</source>
                                 <source>tests/ruch</source>
+                                <source>tests/zdarzenia</source>
                             </sources>
                         </configuration>
                     </execution>

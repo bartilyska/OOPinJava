@@ -30,7 +30,7 @@ abstract public class Roslina extends Organizm{
 					Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 					if (przeciwnik == null) //nic nie stoi tam
 					{
-						utworzLogRozsianie(nowapoz_x, nowapoz_y);
+						zglos(Zdarzenie.naPole(TypZdarzenia.ROZSIANIE, this, new Pole(nowapoz_x, nowapoz_y)));
 
 						wstawMlode(nowapoz_x, nowapoz_y, swiat);
 						swiat.ustawOznaczenie(nowapoz_x, nowapoz_y, oznaczenie);
@@ -47,17 +47,5 @@ abstract public class Roslina extends Organizm{
 			}
 		}
 		wiek++;
-	}
-	public void utworzLogRozsianie(int nowapoz_x,int nowapoz_y)
-	{
-		String log= nazwa + " rozsiewa sie z (" + (polozenie_x + 1) + "," + (polozenie_y + 1) + ")"+ " na (" +
-			(nowapoz_x + 1) + "," + (nowapoz_y + 1) + ")";
-		swiat.dodajLog(log);
-	}
-	public void utworzLogAtak(Organizm przeciwnik)
-	{
-		String log= nazwa+" ("+(polozenie_x+1) + ","+ (polozenie_y + 1) + ") zabija " + przeciwnik.getNazwa() +
-			" (" + (przeciwnik.getPolozenie_x()+1)+","+ (przeciwnik.getPolozenie_y()+1)+")";
-		swiat.dodajLog(log);
 	}
 }

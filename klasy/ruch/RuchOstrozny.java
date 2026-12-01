@@ -2,11 +2,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Lis: losowe sasiednie pole, ale nigdy pole zajete przez silniejszy organizm
- * innego gatunku.
- * Gdy takiego pola nie ma, zostaje na miejscu.
- */
 public class RuchOstrozny implements StrategiaRuchu {
 	private static final List<Pole> SASIEDNIE_POLA = List.of(
 			new Pole(1, 0), new Pole(-1, 0), new Pole(0, -1), new Pole(0, 1));

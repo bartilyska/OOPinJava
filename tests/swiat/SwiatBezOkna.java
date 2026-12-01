@@ -19,7 +19,11 @@ final class SwiatBezOkna {
 		}
 		ustaw(swiat, "plansza", plansza);
 		ustaw(swiat, "organizmy", new ArrayList<Organizm>());
-		ustaw(swiat, "logi", new ArrayList<String>());
+		ArrayList<String> logi = new ArrayList<>();
+		ZrodloZdarzen zrodlo = new ZrodloZdarzen();
+		zrodlo.dodajObserwatora(new DziennikZdarzen(logi));
+		ustaw(swiat, "logi", logi);
+		ustaw(swiat, "zrodloZdarzen", zrodlo);
 		ustaw(swiat, "rozmiar_x", rozmiarX);
 		ustaw(swiat, "rozmiar_y", rozmiarY);
 		ustaw(swiat, "kierunek_czlowieka", "");

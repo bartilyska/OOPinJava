@@ -54,7 +54,7 @@ public class Antylopa extends Zwierze implements MozeUciec{
 					polozenie_x = nowapoz_x;
 					polozenie_y = nowapoz_y;
 					swiat.ustawOznaczenie(nowapoz_x, nowapoz_y, oznaczenie);
-					utworzLogUcieczka(atakujacy);
+					zglos(Zdarzenie.miedzy(TypZdarzenia.UCIECZKA, this, atakujacy));
 					break;
 				}//musi znalezc jakies miejsce bo zostalo wczesniej sprawdzone w ifie
 			}

@@ -32,7 +32,7 @@ public class BarszczSosnowskiego extends Roslina implements EfektPoZjedzeniu{
 					Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 					if (przeciwnik instanceof Zwierze)
 					{
-						utworzLogAtak(przeciwnik);
+						zglos(Zdarzenie.miedzy(TypZdarzenia.ZABICIE, this, przeciwnik));
 						swiat.usunOznaczenie(nowapoz_x, nowapoz_y);
 						swiat.usunOrganizm(przeciwnik);
 					}
@@ -56,7 +56,7 @@ public class BarszczSosnowskiego extends Roslina implements EfektPoZjedzeniu{
 					Organizm przeciwnik = swiat.coStoi(nowapoz_x, nowapoz_y);
 					if (przeciwnik == null) //nic nie stoi tam
 					{
-						utworzLogRozsianie(nowapoz_x, nowapoz_y);
+						zglos(Zdarzenie.naPole(TypZdarzenia.ROZSIANIE, this, new Pole(nowapoz_x, nowapoz_y)));
 
 						wstawMlode(nowapoz_x, nowapoz_y, swiat);
 						swiat.ustawOznaczenie(nowapoz_x, nowapoz_y, oznaczenie);

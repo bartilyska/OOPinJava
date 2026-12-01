@@ -13,6 +13,7 @@ public class MojSwiat {
             	JOptionPane.showMessageDialog(null, "Podaj liczby wieksze niz 7 ","Jeszcze raz", JOptionPane.INFORMATION_MESSAGE);
         }
         Swiat swiat = new Swiat(rozmiar_x, rozmiar_y);
+        swiat.getZrodloZdarzen().dodajObserwatora(new KonsolaZdarzen());
         swiat.wykonajTure();
         swiat.aktualizujPlansze();
         //swiat.rysujSwiat();

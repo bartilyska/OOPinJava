@@ -147,11 +147,14 @@ class SwiatTest {
 	}
 
 	@Test
-	void dodajLogZapamietujeKomunikatyWKolejnosci() {
+	void zdarzeniaOrganizmowTrafiajaDoLogowWKolejnosci() {
 		Swiat swiat = SwiatBezOkna.utworz(5, 5);
-		swiat.dodajLog("pierwszy");
-		swiat.dodajLog("drugi");
-		assertEquals(List.of("pierwszy", "drugi"), SwiatBezOkna.logi(swiat));
+		Wilk wilk = SwiatBezOkna.postaw(swiat, new Wilk(1, 1, swiat), 1);
+		Owca owca = SwiatBezOkna.postaw(swiat, new Owca(2, 1, swiat), 1);
+		swiat.getZrodloZdarzen().powiadom(Zdarzenie.wlasne(TypZdarzenia.ROZMNOZENIE, wilk));
+		swiat.getZrodloZdarzen().powiadom(Zdarzenie.miedzy(TypZdarzenia.WYGRANA_WALKA, wilk, owca));
+		assertEquals(List.of("Wilk (2,2) rozmnozyl sie", "Wilk (2,2) atakuje Owca (3,2) i wygrywa"),
+				SwiatBezOkna.logi(swiat));
 	}
 
 	@Test
