@@ -15,18 +15,6 @@ abstract public class Organizm {
         this.swiat = swiat;
         this.zyje=true;
     }
-	public Organizm(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje)
-    {
-        this.polozenie_x = polx;
-        this.polozenie_y = poly;
-        this.wiek = wiek;
-        this.inicjatywa = inicjatywa;
-        this.oznaczenie = ozn;
-        this.sila = sila;
-        this.nazwa = nazwa;
-        this.swiat = swiat;
-        this.zyje=zyje;
-    }
 	public int getPolozenie_x()
 	{
 		return polozenie_x;

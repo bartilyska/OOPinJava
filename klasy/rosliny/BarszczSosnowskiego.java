@@ -12,10 +12,10 @@ public class BarszczSosnowskiego extends Roslina implements EfektPoZjedzeniu{
         szansa_zasiania = 10;
     }
 
-	public BarszczSosnowskiego(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        szansa_zasiania = 10;
-    }
+	public static BudowniczyOrganizmu<BarszczSosnowskiego> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(BarszczSosnowskiego::new);
+	}
 	@Override
 	public void akcja()
 	{

@@ -11,10 +11,10 @@ public class WilczeJagody extends Roslina implements EfektPoZjedzeniu{
         szansa_zasiania = 15;
     }
 
-	public WilczeJagody(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        szansa_zasiania = 15;
-    }
+	public static BudowniczyOrganizmu<WilczeJagody> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(WilczeJagody::new);
+	}
 	@Override
 	public void efektPoZjedzeniu(Organizm atakujacy)
 	{

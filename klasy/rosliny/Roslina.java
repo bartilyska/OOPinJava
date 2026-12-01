@@ -8,9 +8,6 @@ abstract public class Roslina extends Organizm{
         super(polX, polY, swiat);
     }
 
-	public Roslina(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
 	public void akcja()
 	{
 		Random rand = new Random();

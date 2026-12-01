@@ -37,8 +37,8 @@ class StrategieRuchuTest {
 	}
 
 	@Test
-	void konstruktorWczytujacyTezUstawiaStrategie() {
-		Lis lis = new Lis(1, 1, 3, 7, 'L', 2, "Lis", null, true);
+	void budowniczyTezUstawiaStrategie() {
+		Lis lis = Lis.budowniczy().polozenie(1, 1).sila(3).wiek(2).zbuduj();
 		assertInstanceOf(RuchOstrozny.class, lis.getStrategiaRuchu());
 	}
 

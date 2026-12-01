@@ -93,8 +93,8 @@ class CzlowiekTest {
 	}
 
 	@Test
-	void konstruktorWczytujacyZachowujeLicznikMocy() {
-		Czlowiek czlowiek = new Czlowiek(1, 2, 8, 4, 'C', 3, "Czlowiek", null, true, 4);
+	void budowniczyUstawiaLicznikMocy() {
+		Czlowiek czlowiek = Czlowiek.budowniczy().ileJeszczeMocy(4).polozenie(1, 2).sila(8).wiek(3).zbuduj();
 		assertEquals(4, czlowiek.getIleJeszczeMocy());
 		assertEquals(8, czlowiek.getSila());
 	}

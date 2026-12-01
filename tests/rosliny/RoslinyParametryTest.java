@@ -45,10 +45,10 @@ class RoslinyParametryTest {
 
 	@ParameterizedTest(name = "{1}")
 	@MethodSource("rosliny")
-	void konstruktorWczytujacyNieNadpisujeSzansyZasiania(Class<?> klasa, String nazwa, char znak, int sila,
+	void budowniczyNieNadpisujeSzansyZasiania(Class<?> klasa, String nazwa, char znak, int sila,
 			int szansaZasiania) throws ReflectiveOperationException {
-		Roslina r = (Roslina) klasa.getConstructor(int.class, int.class, int.class, int.class, char.class, int.class,
-				String.class, Swiat.class, boolean.class).newInstance(4, 5, 7, 0, znak, 9, nazwa, null, true);
+		BudowniczyOrganizmu<?> budowniczy = (BudowniczyOrganizmu<?>) klasa.getMethod("budowniczy").invoke(null);
+		Roslina r = (Roslina) budowniczy.polozenie(4, 5).sila(7).wiek(9).zbuduj();
 		assertEquals(7, r.getSila());
 		assertEquals(9, r.getWiek());
 		assertEquals(szansaZasiania, r.szansa_zasiania);

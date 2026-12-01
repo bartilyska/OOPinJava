@@ -13,10 +13,10 @@ public class Mlecz extends Roslina{
         szansa_zasiania = 10;
     }
 
-	public Mlecz(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        szansa_zasiania = 10;
-    }
+	public static BudowniczyOrganizmu<Mlecz> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Mlecz::new);
+	}
 	@Override
 	public void akcja()
 	{

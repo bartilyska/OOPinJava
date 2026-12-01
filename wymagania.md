@@ -28,14 +28,14 @@ Na planszy przemieszczają się organizmy, co symuluje wirtualny świat. Rozgryw
 | 2 | metody z klasy Swiat wczytZPliku, actionPerformed, dodajOrganizmNaWidocznaPlansze| Powtarzają liczbę gatunków i wykorzystują switch lub ify żeby wykonać dla nich odpowiednią akcję, więc pojawienie się nowego gatunku w aplikacji wymagało by wielu zmian w tych częściach kodu | Open Closed Principle  | Tak trzeba dodac odpowiedni rejestr gatunków żeby nie trzeba było w tak wielu miejscach tego zmieniać przy nowej funkcjonalności w aplikacji. |
 | 3 | metoda akcja dla zwierząt jak lis zolw antylopa | Ten sam  kod jest zduplikowany w wielu miejscach oraz logika jak sprawdzanie granic planszy, a różnice w roznych klasa nie są wielkie | Strategy | Tak, bo ta sama logika powinna byc wyodrebniona, by nie była powtarzana w każdej dodawanej nowej klasie.|
 | 4 | Konstruktory wczytujące do nawet 10 parametrów | Bardzo długa lista parametrów, że można się pomylić wpisującje w odpowiedniej kolejności | Builder | Tak, aby ułatwić tworzenie obiektów |
-| 5 | Swiat.keyPressed kierunek == "gora" i inne,  | kierunek powinien nie być zapisywany jako string | Command lub zamiana na typ enum | Tak, bo od razu powinno zostać to tak zrobione|
+| 5 | Swiat.keyPressed kierunek == "gora" i inne,  | kierunek powinien nie być zapisywany jako string | Command lub zamiana na typ enum | Nie, ponieważ nie jest to tak ważne jak refaktor klasy świat i innych wybranych funkcjonalności|
 | 6 | Organizm : czyMozeUciec, czyOdbilAtak, Ucieczka| Rośliny i inne organizmy dziedziczą te metody które domyślnie zwracają false lub nic nie robią, a powinny nie być wcale dla nich dostępne| ISP - tylko że to akurat klasy abstrakcyjne, a nie interfejsy| Tak, ponieważ nie powinna być wymuszana zależność od metod które nie są używane |
 | 7 | cały projekt| usunięcie zbędnych komentarzy, które służyły do pomocy przy poprawianiu kody z c++ na jave| - | Przy okazji warto się ich pozbyć|
 | 8 | cały projekt| mieszanka nazewnictwa po polsku i angielsku, czasem używany snake case i camelCase |  - | Raczej nie, chyba ze przy okazji |
 | 9 | cały projekt | używanie magicznych liczb zamiast stałych|  - | Może w niektórych miejscach |
 | 10 | metody zwierząt np Zwierze lis zolw | (przeciwnik.getNazwa() == nazwa) porównywanie po stringach zamiast obiektach | -  | Nie, to już są szczegóły które wymagały by wielu zmian, a zbytnio nic by nie zmieniły |
 | 11 | metody organizmów i świata do logowania | logowanie powinno być we wspolnej logice za pomocą jakiegos wzorca projektowego a nie dla kazdego obiektu osobno | Observer  | Tak poniewaz to uspójni logowanie |
-| 12 | struktura plikow | wszystkie klasy sa w jednym folderze a powinny byc odpowiednio wydzielone | -  | Tak  |
+| 12 | struktura plikow | wszystkie klasy sa w jednym folderze a powinny byc odpowiednio wydzielone | -  | Tak, po utworzeniu większej liczby plików ciężko się odnaleźć  |
 | 13 | formatowanie projektu  | wykorzystywany typ używania klamer np przy pętlach z dodatkowym endlinem   | -  | nie, ale nowy kod będzie używał już klasycznego formatowania  |
 
 ## 3. Naruszenia zasad SOLID (min. 2)
@@ -743,11 +743,196 @@ public void akcja()  {
 - Cały format logów w jednej metodzie. 
 - Troche przerost formy nad treścią, ale gdyby było jeszcze np. wypisywanie statystyk i potrzeba by była rejestracji większej liczby obserwatorów znacząco by to odchudziło logikę w klasach organizmów. - Dodatkowe 6 małych plików
 
+### 4.3. Refaktoryzacja nr 3: Builder do tworzenia organizmow przy wczytaniu z pliku 
+
+**Wzorzec:** Builder
+**Miejsce w kodzie:** dodatkowe konstruktory w organizmach do wczytu z pliku, zamiast tego klasa BudowniczyOrganizmu i interfejs FabrykaOrganizmu
+
+**Problem.** 
+- Długa lista parametrów przy tworzeniu obiektów az do 10 parametrów, gdy przez przypadek zamieni się ich kolejność to może dojść do trudnych do znalezienia bugów, bo w wywołaniu nie widać dokładnie, czy odpowiedni parametr jest wstawiony w odpowiednie miejsce.
+- Duplikacja tego samego konstruktora dla każdego z organizmów.
+
+**Uzasadnienie wyboru.** [Dlaczego ten wzorzec? Jakie alternatywy rozważałeś(-aś) (inny wzorzec, prostsze rozwiązanie bez wzorca) i dlaczego odrzuciłeś(-aś)?]
+
+- Builder pozwala zastąpić tą długą listę parametrów podawaniem ich z nazwanymi krokami np. .sila(12).wiek(3), więc ciężko o pomyłkę kolejności.
+- Przy tej implementacji builder korzysta z zwykłego konstruktorem gatunku np. Wilk::new, więc stałe zawsze są poprawne (jak np. nazwa oznaczenie na planszy). A faktycznie ustawiane są dane które się zmieniły przy ostatnim zapisie gry, jak położenie, wiek, siła.
+- BudowniczyOrganizmu obsługuje wszystkie gatunki, a kazdy z nich ma metode budowniczy().
+
+Alternatywy:
+- Osobne Buildery w każdej klasie organizmu - znowu duplikacja kodu, a tak to musiał jedynie dla człowieka powstać jeden osobny ponieważ ma dodatkowy parametr przy tworzeniu z pliku.
+- Ustawianie publicznymi setterami - dużo linii kodu zajęło by ustawienie tylu parametrów setteramii i można je by było nadużywać nie tylko przy tworzeniu obiektu.
+
+**Kod przed:**
+```java 
+// i tak dla 11 gatunków
+public Wilk(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat, boolean zyje) {
+	super(polx, poly, sila, inicjatywa, ozn, wiek, nazwa, swiat, zyje);
+}
+
+//wywołanie kontruktorów przy tworzeniu 
+if (nazwa.equals("Czlowiek")) { 
+	int ile_jeszcze_mocy = Integer.parseInt(dane[7]);
+	organizmy.add(new Czlowiek(x, y, sila, inicjatywa, oznaczenie, wiek, nazwa, this, true, ile_jeszcze_mocy));
+}
+else if (nazwa.equals("Wilk"))
+	organizmy.add(new Wilk(x, y, sila, inicjatywa, oznaczenie, wiek, nazwa, this, true));
+else if (nazwa.equals("Owca"))
+	organizmy.add(new Owca(x, y, sila, inicjatywa, oznaczenie, wiek, nazwa, this, true));
+...
+```
+
+**Struktura rozwiązania.** [Opisz role wzorca w Twoim kodzie, np. „Context = `OrderService`, Strategy = `DiscountPolicy`, ConcreteStrategy = `StudentDiscount`, `VipDiscount`”. Dołącz diagram klas.]
+- Na diagramie przedstawiono tylko ikilka organizmow, ale wszystkie ogólnie korzystają z metody budowniczego
+- Builder - BudowniczyOrganizmu  z metodami ustawiającymi odpowiednie pola 
+- ConcreteBuilder - dla człowieka dodatkowo ponieważ ustawia jeszcze parametr związany z mocą człowieka. 
+- Wykorzystywany w - Swiat.wczytZPliku
+
+```mermaid
+classDiagram
+    class BudowniczyOrganizmu~T~ {
+        -fabryka : FabrykaOrganizmu~T~
+        -x, y : int
+        -swiat : Swiat
+        -sila, inicjatywa, wiek : Integer
+        -zyje : boolean
+        +polozenie(int, int) BudowniczyOrganizmu~T~
+        +swiat(Swiat) BudowniczyOrganizmu~T~
+        +sila(int) BudowniczyOrganizmu~T~
+        +inicjatywa(int) BudowniczyOrganizmu~T~
+        +wiek(int) BudowniczyOrganizmu~T~
+        +zyje(boolean) BudowniczyOrganizmu~T~
+        +zbuduj() T
+    }
+    class FabrykaOrganizmu~T~ {
+        <<interface>>
+        +utworz(int, int, Swiat) T
+    }
+    class Wilk {
+        +budowniczy()$ BudowniczyOrganizmu~Wilk~
+    }
+    class Owca {
+        +budowniczy()$ BudowniczyOrganizmu~Owca~
+    }
+    class Trawa {
+        +budowniczy()$ BudowniczyOrganizmu~Trawa~
+    }
+    class Guarana {
+        +budowniczy()$ BudowniczyOrganizmu~Guarana~
+    }
+    class Swiat {
+        +wczytZPliku()
+    }
+    BudowniczyOrganizmu --> FabrykaOrganizmu : fabryka
+    Wilk ..> BudowniczyOrganizmu : tworzy
+    Owca ..> BudowniczyOrganizmu : tworzy
+    Trawa ..> BudowniczyOrganizmu : tworzy
+    Guarana ..> BudowniczyOrganizmu : tworzy
+    Swiat ..> BudowniczyOrganizmu : uzywa
+```
+
+**Kod po:**
+```java 
+public interface FabrykaOrganizmu<T extends Organizm> {
+	T utworz(int x, int y, Swiat swiat);
+}
+
+public class BudowniczyOrganizmu<T extends Organizm> {
+	private final FabrykaOrganizmu<T> fabryka;
+	private int x;
+	private int y;
+	private Swiat swiat;
+	private Integer sila;
+	private Integer inicjatywa;
+	private Integer wiek;
+	private boolean zyje = true;
+
+	public BudowniczyOrganizmu(FabrykaOrganizmu<T> fabryka) {
+		this.fabryka = fabryka;
+	}
+
+	public BudowniczyOrganizmu<T> polozenie(int x, int y) {
+		this.x = x;
+		this.y = y;
+		return this;
+	}
+
+	public BudowniczyOrganizmu<T> swiat(Swiat swiat) {
+		this.swiat = swiat;
+		return this;
+	}
+
+	public BudowniczyOrganizmu<T> sila(int sila) {
+		this.sila = sila;
+		return this;
+	}
+
+	public BudowniczyOrganizmu<T> inicjatywa(int inicjatywa) {
+		this.inicjatywa = inicjatywa;
+		return this;
+	}
+
+	public BudowniczyOrganizmu<T> wiek(int wiek) {
+		this.wiek = wiek;
+		return this;
+	}
+
+	public BudowniczyOrganizmu<T> zyje(boolean zyje) {
+		this.zyje = zyje;
+		return this;
+	}
+
+	public T zbuduj() {
+		T organizm = fabryka.utworz(x, y, swiat);
+		if (sila != null)
+			organizm.sila = sila;
+		if (inicjatywa != null)
+			organizm.inicjatywa = inicjatywa;
+		if (wiek != null)
+			organizm.wiek = wiek;
+		organizm.zyje = zyje;
+		uzupelnij(organizm);
+		return organizm;
+	}
+
+	protected void uzupelnij(T organizm) {
+	}
+}
+
+// konkretny builder dla czlowieka 
+public static class Budowniczy extends BudowniczyOrganizmu<Czlowiek> {
+	private int ileJeszczeMocy;
+	public Budowniczy ileJeszczeMocy(int ileJeszczeMocy) { this.ileJeszczeMocy = ileJeszczeMocy; return this; }
+	@Override
+	protected void uzupelnij(Czlowiek czlowiek) { czlowiek.ile_jeszcze_mocy = ileJeszczeMocy; }
+}
+
+
+//budowniczy w klasach gatunków, jedynie dla człowieka musi być dodany jeszcze jeden parametr przy budowaniu
+public static BudowniczyOrganizmu<Wilk> budowniczy() {
+	return new BudowniczyOrganizmu<>(Wilk::new);
+}
+
+//stworzenie obiektu z odpowiednim budowniczym
+BudowniczyOrganizmu<? extends Organizm> budowniczy;
+if (nazwa.equals("Czlowiek"))
+	budowniczy = Czlowiek.budowniczy().ileJeszczeMocy(Integer.parseInt(dane[7]));
+else if (nazwa.equals("Wilk"))
+	budowniczy = Wilk.budowniczy();
+// ...
+else
+	continue;
+organizmy.add(budowniczy.polozenie(x, y).swiat(this).wiek(wiek).sila(sila).inicjatywa(inicjatywa).zbuduj());
+
+```
+
+**Ocena rezultatu.** [Korzyści, koszty i ograniczenia. Czy wzorzec nie jest tu przerostem formy? Co by się musiało zmienić w wymaganiach, żeby się opłacał / przestał opłacać?]
 
 
 ## 5. Weryfikacja zachowania
 
 [Jak wykazałeś(-aś), że refaktoryzacja nie zmieniła działania programu?]
+- Puszczanie testow jednostkowych po wykonaniu kazdego z punktów 3.1, 3.2 itp.
+- Uruchomienie aplikacji i przeklikanie powiązanych przypadkow testowych i wizualne sprawdzenie + sprawdzenie w logach ktore wyrzuca aplikacja.
 
 | Przypadek | Sposób weryfikacji (testy jednostkowe, testy charakteryzujące, uruchomienie scenariusza, porównanie wyjścia) | Wynik |
 |-----------|---------------------------------------------------------------------------------------------------------------|-------|
@@ -755,6 +940,7 @@ public void akcja()  {
 | 3.2 | | |
 | 4.1 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą brak zmian wizualnych |
 | 4.2 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą, logi w konsoli odpowiadają wyświetlanym w aplikacji|
+| 4.3 | Stworzone przez AI testu jednostkowe ktore zostaly zweryfikowane, wszystkie przechodzą. Uruchamiana była symulacja gry i sprawdzane było poszczególne zachowanie organizmów oraz czy logi odpowiadając tym zdarzeniom. | testy przechodzą, obiekty są odpowiednio tworzone przy wczytaniu z plików |
 
 [Opcjonalnie: metryki przed/po (liczba linii metody, złożoność cyklomatyczna, liczba zależności itp.).]
 

@@ -455,32 +455,32 @@ public class Swiat implements ActionListener,KeyListener
                 int wiek = Integer.parseInt(dane[3]);
                 int sila = Integer.parseInt(dane[4]);
                 int inicjatywa = Integer.parseInt(dane[5]);
-                char oznaczenie = dane[6].charAt(0);
+                BudowniczyOrganizmu<? extends Organizm> budowniczy;
                 if(nazwa.equals("Czlowiek"))
-                {
-                    int ile_jeszcze_mocy = Integer.parseInt(dane[7]);
-                    organizmy.add(new Czlowiek(x, y, sila, inicjatywa, oznaczenie,wiek,nazwa,this,true,ile_jeszcze_mocy));
-                }
+                	budowniczy = Czlowiek.budowniczy().ileJeszczeMocy(Integer.parseInt(dane[7]));
                 else if(nazwa.equals("Wilk"))
-                	organizmy.add(new Wilk(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Wilk.budowniczy();
                 else if(nazwa.equals("Owca"))
-                	organizmy.add(new Owca(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Owca.budowniczy();
                 else if(nazwa.equals("Zolw"))
-                	organizmy.add(new Zolw(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Zolw.budowniczy();
                 else if(nazwa.equals("Lis"))
-                	organizmy.add(new Lis(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Lis.budowniczy();
                 else if(nazwa.equals("Antylopa"))
-                	organizmy.add(new Antylopa(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Antylopa.budowniczy();
                 else if(nazwa.equals("Trawa"))
-                	organizmy.add(new Trawa(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Trawa.budowniczy();
                 else if(nazwa.equals("Mlecz"))
-                	organizmy.add(new Mlecz(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Mlecz.budowniczy();
                 else if(nazwa.equals("Guarana"))
-                	organizmy.add(new Guarana(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = Guarana.budowniczy();
                 else if(nazwa.equals("WilczeJagody"))
-                	organizmy.add(new WilczeJagody(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = WilczeJagody.budowniczy();
                 else if(nazwa.equals("BarszczSosnowskiego"))
-                	organizmy.add(new BarszczSosnowskiego(x, y, sila, inicjatywa,oznaczenie, wiek, nazwa, this,true));
+                	budowniczy = BarszczSosnowskiego.budowniczy();
+                else
+                	continue;
+                organizmy.add(budowniczy.polozenie(x, y).swiat(this).wiek(wiek).sila(sila).inicjatywa(inicjatywa).zbuduj());
             }   
             logi.add("Wczytano z pliku");
             //wypiszOrganizmy();

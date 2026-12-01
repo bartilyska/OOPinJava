@@ -11,10 +11,10 @@ public class Guarana extends Roslina implements EfektPoZjedzeniu{
         szansa_zasiania = 15;
     }
 
-	public Guarana(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        szansa_zasiania = 15;
-    }
+	public static BudowniczyOrganizmu<Guarana> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Guarana::new);
+	}
 	@Override
 	public void efektPoZjedzeniu(Organizm atakujacy)
 	{

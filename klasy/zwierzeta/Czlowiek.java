@@ -12,10 +12,29 @@ public class Czlowiek extends Zwierze{
         nazwa = "Czlowiek";
     }
 
-	public Czlowiek(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje,int ile_jeszcze) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        ile_jeszcze_mocy = ile_jeszcze;
-    }
+	public static Budowniczy budowniczy()
+	{
+		return new Budowniczy();
+	}
+	public static class Budowniczy extends BudowniczyOrganizmu<Czlowiek>
+	{
+		private int ileJeszczeMocy;
+
+		public Budowniczy()
+		{
+			super(Czlowiek::new);
+		}
+		public Budowniczy ileJeszczeMocy(int ileJeszczeMocy)
+		{
+			this.ileJeszczeMocy = ileJeszczeMocy;
+			return this;
+		}
+		@Override
+		protected void uzupelnij(Czlowiek czlowiek)
+		{
+			czlowiek.ile_jeszcze_mocy = ileJeszczeMocy;
+		}
+	}
 	public void akcja()
 	{
 		String kierunek = swiat.getKierunekCzlowieka();

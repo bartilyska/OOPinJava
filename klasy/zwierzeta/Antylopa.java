@@ -10,9 +10,10 @@ public class Antylopa extends Zwierze implements MozeUciec{
         nazwa = "Antylopa";
     }
 
-	public Antylopa(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
+	public static BudowniczyOrganizmu<Antylopa> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Antylopa::new);
+	}
 	@Override
 	public boolean czyMozeUciec()
 	{

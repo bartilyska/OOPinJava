@@ -6,9 +6,6 @@ abstract public class Zwierze extends Organizm{
         super(polX, polY, swiat);
     }
 
-	public Zwierze(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
 	public StrategiaRuchu getStrategiaRuchu()
 	{
 		return strategiaRuchu;

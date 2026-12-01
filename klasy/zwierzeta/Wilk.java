@@ -10,9 +10,10 @@ public class Wilk extends Zwierze{
         nazwa = "Wilk";
     }
 
-	public Wilk(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
+	public static BudowniczyOrganizmu<Wilk> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Wilk::new);
+	}
 
 	@Override
 	public void wstawMlode(int x, int y, Swiat swiat) {

@@ -10,9 +10,10 @@ public class Lis extends Zwierze{
         nazwa = "Lis";
     }
 
-	public Lis(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
+	public static BudowniczyOrganizmu<Lis> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Lis::new);
+	}
 	{
 		setStrategiaRuchu(new RuchOstrozny());
 	}

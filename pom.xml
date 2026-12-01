@@ -67,6 +67,7 @@
                         </goals>
                         <configuration>
                             <sources>
+                                <source>tests/organizmy</source>
                                 <source>tests/zwierzeta</source>
                                 <source>tests/rosliny</source>
                                 <source>tests/ruch</source>

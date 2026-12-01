@@ -10,9 +10,10 @@ public class Zolw extends Zwierze implements OdbijaAtak{
         nazwa = "Zolw";
     }
 
-	public Zolw(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
+	public static BudowniczyOrganizmu<Zolw> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Zolw::new);
+	}
 	@Override
 	public boolean czyOdbilAtak(Organizm atakujacy)
 	{

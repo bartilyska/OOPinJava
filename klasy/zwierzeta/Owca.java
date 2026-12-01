@@ -10,9 +10,10 @@ public class Owca extends Zwierze{
         nazwa = "Owca";
     }
 
-	public Owca(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-    }
+	public static BudowniczyOrganizmu<Owca> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Owca::new);
+	}
 
 	@Override
 	public void wstawMlode(int x, int y, Swiat swiat) {

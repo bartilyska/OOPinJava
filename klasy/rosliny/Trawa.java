@@ -12,10 +12,10 @@ public class Trawa extends Roslina{
         szansa_zasiania = 15;
     }
 
-	public Trawa(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) {
-        super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
-        szansa_zasiania = 15;
-    }
+	public static BudowniczyOrganizmu<Trawa> budowniczy()
+	{
+		return new BudowniczyOrganizmu<>(Trawa::new);
+	}
 	
 	@Override
 	public void wstawMlode(int x, int y, Swiat swiat) {
