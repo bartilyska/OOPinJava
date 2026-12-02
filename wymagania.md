@@ -30,7 +30,7 @@ Na planszy przemieszczają się organizmy, co symuluje wirtualny świat. Rozgryw
 | 4 | Konstruktory wczytujące do nawet 10 parametrów | Bardzo długa lista parametrów, że można się pomylić wpisując je w odpowiedniej kolejności | Builder | Tak, aby ułatwić tworzenie obiektów |
 | 5 | Swiat.keyPressed kierunek == "gora" i inne,  | kierunek powinien nie być zapisywany jako string | Command lub zamiana na typ enum | Nie, ponieważ nie jest to tak ważne jak refaktor klasy świat i innych wybranych funkcjonalności|
 | 6 | Organizm : czyMozeUciec, czyOdbilAtak, Ucieczka| Rośliny i inne organizmy dziedziczą te metody które domyślnie zwracają false lub nic nie robią, a powinny nie być wcale dla nich dostępne| ISP - tylko że to akurat klasy abstrakcyjne, a nie interfejsy| Tak, ponieważ nie powinna być wymuszana zależność od metod które nie są używane |
-| 7 | cały projekt| usunięcie zbędnych komentarzy, które służyły do pomocy przy poprawianiu kody z c++ na jave| - | Przy okazji warto będzie się ich pozbyć (ale te tłumaczące logikę zostaną) |
+| 7 | cały projekt| usunięcie zbędnych komentarzy, które służyły do pomocy przy poprawianiu kodu z c++ na jave| - | Przy okazji warto będzie się ich pozbyć (ale te tłumaczące logikę zostaną) |
 | 8 | cały projekt| mieszanka nazewnictwa po polsku i angielsku, czasem używany snake case i camelCase |  - | Raczej nie, chyba ze przy okazji |
 | 9 | cały projekt | używanie magicznych liczb zamiast stałych|  - | Może w niektórych miejscach |
 | 10 | metody organizmów i świata do logowania | logowanie powinno być we wspolnej logice za pomocą jakiegos wzorca projektowego a nie dla kazdego obiektu osobno | Observer  | Tak poniewaz to uspójni logowanie |
@@ -45,7 +45,7 @@ Na planszy przemieszczają się organizmy, co symuluje wirtualny świat. Rozgryw
 **Zasada:**  ISP 
 **Miejsce w kodzie:** Organizm (metody kolizja, czyOdbilAtak, czyMozeUciec, ucieczka, efektPoZjedzeniu, rozmnazanie) zostaly usuniete na rzecz nowych interfejsow ktore implementują odpowiednie zwierzęta i rośliny Antylopa, Barszcz, Guarana, Wilcze Jagody i Zolw (EfektPoZjedzeniu, MozeUciec, OdbijaAtak), Roslina.kolizja, Zwierze.kolizja
 
-**Opis problemu.** Klasa bazowa Organizm deklaruje metody z których korzystają tylko niektóre gatunki, a pozostałe dziedziczą je z pustymi implementacjami. Metody rozmnazanie i kolizja zostały przeniesione tylko do zwierząt, a na poszczególne dla wyżej wymienionych zwierząt stworzono interfejsy osobne i je w nich zaimplementowano.
+**Opis problemu.** Klasa bazowa Organizm deklaruje metody z których korzystają tylko niektóre gatunki, a pozostałe dziedziczą je z pustymi implementacjami. Brakuje interfejsów , które przy okazji opiszą zdolności poszczególnych organizmów. Metody rozmnazanie i kolizja zostały przeniesione tylko do zwierząt, a na poszczególne dla wyżej wymienionych zwierząt stworzono interfejsy osobne i je w nich zaimplementowano.
 
 **Kod przed:**
 ```java
@@ -308,7 +308,9 @@ public class Swiat implements ActionListener, KeyListener {
 - Extract Method - pozbycie sie 100 liniowego konstruktora klasy Swiat przez wyodrebnienie metody na tworzenie planszy i losowanie organizmow.
 - Przyciski otrzymały lambdy wywołujące konkretne metody sterowania, przez co zniknęła podwójna pętla szukająca który przycisk został wciśnięty.
 - Niektóre fragmenty kodu, które były przenoszone do oddzielnych klas w trakcie naprawy SRP były już wcześniej edytowane (np. przez Observera przy liście logów, czy Buildera), w tamtych punktach zmieniało się działanie, a w tym punkcie fragmenty są przenoszone do osobnych klas.
+
 **Kod po:**
+
 ```java 
 
 // wywolanie z main
@@ -475,7 +477,7 @@ classDiagram
     OknoSwiata --> SterowanieSwiata : przekazuje zdarzenia
     SterowanieSwiata ..|> KeyListener
     SterowanieSwiata --> Swiat : wysyła akcje uzytkownika
-    SterowanieSwiata --> OknoSwiata : przerysowywuje po ruchu
+    SterowanieSwiata --> OknoSwiata : przerysowuje po ruchu
     SterowanieSwiata ..> PlikSwiata : zapis / odczyt
     PlikSwiata ..> Swiat : przesyla odczytane dane
     MojSwiat ..> Swiat : tworzy
@@ -499,7 +501,8 @@ classDiagram
 
 **Problem.**  Cztery klasy miały własną metode akcja() z prawie identyczną pętlą. Gatunki różniły się tylko tym, jak wybierają pole docelowe o ile pól i w jaki sposób się poruszają. Sterowanie było nieczytelne, powielało tablice z ruchami, a przy nowym organizmie trzeba by było znowu mu implementować to zachowanie, a tak to zostało one wyodrębnione.
 
-**Uzasadnienie wyboru.** Różnica dotyczy jedynie wyboru pola, a reszta zachowania jest wspólna, do tego zachowania najlepiej pasuje  Strategy. Rozważano template method, który też powinien usunąć duplikację , ale podklasy muszą implementować metody abstrakcyjne i mógłby być problem z nadpisywaniem parametrów. Prosta tablica przesunięć bez wykorzystania żadnego wzorca, nie obsłużyła by sytuacji z Żółwiem i Lisem, które inaczej niż antylopa definiują ruch, więc nie rozwiązała by w pełni problemu. Problemem tego rozwiązania jest to że klasa Człowiek dalej ma swoją osobną logikę, ponieważ człowiek sterowany jest za pomocą klawiatury.
+**Uzasadnienie wyboru.** Różnica dotyczy jedynie wyboru pola, a reszta zachowania jest wspólna, do tego zachowania najlepiej pasuje  Strategy. Rozważano template method, który też powinien usunąć duplikację , ale podklasy muszą implementować metody abstrakcyjne i mógłby być problem z nadpisywaniem parametrów. Prosta tablica przesunięć bez wykorzystania żadnego wzorca, nie obsłużyłaby sytuacji z Żółwiem i Lisem, które inaczej niż antylopa definiują ruch, więc nie rozwiązałaby w pełni problemu. Problemem tego rozwiązania jest to że klasa Człowiek dalej ma swoją osobną logikę, ponieważ człowiek sterowany jest za pomocą klawiatury.
+
 **Kod przed:**
 
 ```java
@@ -601,7 +604,7 @@ classDiagram
   - RuchLosowy – losuje z podanej listy przesunięć, dla Antylopy jest oddzielna lista 
   - RuchZolwia – z szansą na postój,
   - RuchOstrozny – wybiera tylko pola bezpieczne dla Lisa.
--  Zwierze – przechowuje strategię (domyślnie jest to ruch losowy, ale w bloku inicjalizacyjnym Zolwia Lisa i Antylopy podane są ustawiane odpowiednie strategie specjalnych ruchów ), w akcja() jest od razu podane pole od strategii ruchu i dalej już jest zwykła obsługa czy coś stoi na tym polu itp.
+-  Zwierze – przechowuje strategię (domyślnie jest to ruch losowy, ale w bloku inicjalizacyjnym Zolwia Lisa i Antylopy są ustawiane odpowiednie strategie specjalnych ruchów ), w akcja() jest od razu podane pole od strategii ruchu i dalej już jest zwykła obsługa czy coś stoi na tym polu itp.
 - Lis, Zolw, Antylopa  zamiast metody akcja() wybierają strategie poruszania, więc zamiast wielu linii jest tylko jedna.
 
 ```mermaid
@@ -682,7 +685,7 @@ public class RuchZolwia implements StrategiaRuchu {
 	}
 }
 
-public Lis(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) { // fragment  z dużą liczbą parametrów w konstruktorze potem naprawiłbuilder dodatkowo
+public Lis(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, String nazwa, Swiat swiat,boolean zyje) { // fragment  z dużą liczbą parametrów w konstruktorze potem naprawił builder dodatkowo
         super(polx, poly, sila, inicjatywa,ozn, wiek, nazwa, swiat,zyje);
     }
 	{
@@ -744,7 +747,7 @@ public Lis(int polx, int poly, int sila, int inicjatywa, char ozn, int wiek, Str
 - Organizmy nie powinny musiec wiedziec nic o logowaniu, tylko powinny zgłaszać zdarzenia jakie występują.
 - Dzięki wzorcowi cała logika tworzenia logów jest w jednej klasie DziennikZdarzen w metodzie opisz. 
 
-- Alternatywa: Utworzenie Helper klasy do logowania i do niej wrzucenie tych metod logowania i wywołanie odpowiedniej przez LogHelper.metodaLogowania() , co pozwoliło by pozbyć się duplikacji kodu, ale przy większej liczbie zdarzeń powstało by tam dużo metod logowania, trzeba było by pamiętać nazwy tych metod i za każdym razem szukać tej odpowiedniej, a w przypadku tego rozwiązania wystarczy podanie typu  zdarzenia i logika jest odpowiednio wykonywana. Nowy odbiorca dalej wymagałby zmian w kodzie organizmów i/lub helpera.
+- Alternatywa: Utworzenie Helper klasy do logowania i do niej wrzucenie tych metod logowania i wywołanie odpowiedniej przez LogHelper.metodaLogowania() , co pozwoliło by pozbyć się duplikacji kodu, ale przy większej liczbie zdarzeń powstałoby tam dużo metod logowania, trzeba byłoby pamiętać nazwy tych metod i za każdym razem szukać tej odpowiedniej, a w przypadku tego rozwiązania wystarczy podanie typu  zdarzenia i logika jest odpowiednio wykonywana. Nowy odbiorca dalej wymagałby zmian w kodzie organizmów i/lub helpera.
 
 **Kod przed:**
 ```java 
@@ -940,7 +943,8 @@ public void akcja()  {
 - Logika symulacji gry nie zajmuje się już logiką logowania.
 - Logi są teraz dodatkowo wypisywane na konsole, co we wcześniejszej wersji zostało zakomentowane na potrzeby oddawania projektu.
 - Cały format logów w jednej metodzie. 
-- Troche przerost formy nad treścią, ale gdyby było jeszcze np. wypisywanie statystyk i potrzeba by była rejestracji większej liczby obserwatorów znacząco by to odchudziło logikę w klasach organizmów. - Dodatkowe 6 małych plików
+- Troche przerost formy nad treścią, ale gdyby było jeszcze np. wypisywanie statystyk i potrzeba by była rejestracji większej liczby obserwatorów znacząco by to odchudziło logikę w klasach organizmów. 
+- Dodatkowe 6 niewielkich plików
 
 ### 4.3. Refaktoryzacja nr 3: Builder do tworzenia organizmow przy wczytaniu z pliku 
 
@@ -985,6 +989,8 @@ else if (nazwa.equals("Owca"))
 - Builder - BudowniczyOrganizmu  z metodami ustawiającymi odpowiednie pola 
 - ConcreteBuilder - dla człowieka dodatkowo ponieważ ustawia jeszcze parametr związany z mocą człowieka. 
 - Wykorzystywany w - Swiat.wczytZPliku
+
+Schemat jest nieco nieaktualny, ponieważ późniejszy refaktor 3.2 rozbił klasę świat na drobniejsze, ale logika buildera jest zachowana na tym schemacie.
 
 ```mermaid
 classDiagram
@@ -1132,7 +1138,7 @@ organizmy.add(budowniczy.polozenie(x, y).swiat(this).wiek(wiek).sila(sila).inicj
 - Zniknęło kilkanaście długich konstruktorów w zamian za logikę budowania
 - Teraz dzięki wykorzystaniu zwykłego konstruktora przekazanego jako np. Wilk::new z którego korzysta budowniczy zmniejszono również potencjał na błędy przy inicjalizacji parametrów i dodatkowo widać czy dokładnie jest ustawiany dany parametr, który chcemy.
 - 2 nowe pliki i konkretny builder dla człowieka ze względu że ma jeden parametr więcej do ustawienia
-- Dla tak wielu ustawianych parametrów jest to przydatne rozwiązanie i na pewno by ułatwiał tworzenie tych obiektów w innych miejscach kodu, jakby nastąpiła potrzeba.
+- Dla tak wielu ustawianych parametrów jest to przydatne rozwiązanie i na pewno ułatwiałby tworzenie tych obiektów w innych miejscach kodu, jakby nastąpiła potrzeba.
 - Ograniczeniem jest tworzenie konkretnych budowniczych w przypadku gdyby pojawiło się więcej organizmów z niestandardową listą parametrów, wtedy trzeba dołożyć dodatkowo więcej na utrzymanie tego wzorca. (bez wzorca i tak nie obejdzie się wtedy bez nowego konstruktora)
 
 ## 5. Weryfikacja zachowania
@@ -1188,7 +1194,7 @@ Zdecydowanie lepiej byłoby wcześniej dobrze zaprojektować system niż bawić 
 
 - Które zmiany były najbardziej opłacalne, a które okazały się zbędne lub kosztowne?
 
-Wydaje się że najbardziej przydała się zmiana 3.2 zeby rozbić największą klase Swiat na kilka mniejszych, lecz była raczej najbardziej kosztowna i można było by ją jeszcze bardziej próbować refaktorować, w szczególności na poziomie metod w tych mniejszych klasach. Dodanie Buildera nie zmieniło raczej dużo, gdyż wykorzystywanie tych długich konstruktorów było i tak w jednej funkcji skupione, więc było by nie aż tak ciężko zlokalizować ten błąd. Zmiana taka jak w 3.1 polegająca na wprowadzeniu drobnych interfejsów na pewno znacząco wpływa na czytelność kodu kilku jego miejscach (chociaż może nie najważniejszych dla całości projektu), chociaż trzeba przy większych projektach pamiętać o istnieniu takich interfejsów
+Wydaje się że najbardziej przydała się zmiana 3.2 zeby rozbić największą klase Swiat na kilka mniejszych, lecz była raczej najbardziej kosztowna i można byłoby ją jeszcze bardziej próbować refaktorować, w szczególności na poziomie metod w tych mniejszych klasach. Dodanie Buildera nie zmieniło raczej dużo, gdyż wykorzystywanie tych długich konstruktorów było i tak w jednej funkcji skupione, więc było by nie aż tak ciężko zlokalizować ten błąd. Zmiana taka jak w 3.1 polegająca na wprowadzeniu drobnych interfejsów na pewno znacząco wpływa na czytelność kodu kilku jego miejscach (chociaż może nie najważniejszych dla całości projektu), chociaż trzeba przy większych projektach pamiętać o istnieniu takich interfejsów
 
 - Czego świadomie nie zmieniasz i dlaczego?
 
@@ -1196,4 +1202,4 @@ Wydaje się że najbardziej przydała się zmiana 3.2 zeby rozbić największą 
 
 - Co byś zrobił(-a) inaczej, projektując ten system od początku?
 
-Zdecydowanie dodanie mavena, podziału na package odpowiedniego i folderu z testami. Wcześniej tego nie było a to jednak ułatwia prace, gdy przybywa plików ( w trakcie tego refaktoru już wiele przybyło ) + testy zawsze zapewniają, że coś działa bez odpalania aplikacji za każdym razem. Jeśli chodzi o sam projekt klas to wydzielenie logiki z klasy Swiat, Organizmy jeszcze były całkiem nieźle wydzielone, jedynie logika wymagała by używania takich jak użyte wzorce do pomocy w logowaniu, czy strategii, aby nie powtarzać dla każdego organizmu tych samych linii kodu. Warto chyba też zacząć prace od tworzenia/obmyślenia klas abstrakcyjnych i interfejsów, a potem ich wykorzystywanie, ponieważ sam diagram klas bez interfejsów kończy się bez takiej segregacji odpowiedniej.
+Zdecydowanie dodanie mavena, podziału na package odpowiedniego i folderu z testami. Wcześniej tego nie było a to jednak ułatwia prace, gdy przybywa plików ( w trakcie tego refaktoru już wiele przybyło ) + testy zawsze zapewniają, że coś działa bez odpalania aplikacji za każdym razem. Jeśli chodzi o sam projekt klas to wydzielenie logiki z klasy Swiat, Organizmy jeszcze były całkiem nieźle wydzielone, jedynie logika wymagałaby używania takich jak użyte wzorce do pomocy w logowaniu, czy strategii, aby nie powtarzać dla każdego organizmu tych samych linii kodu. Warto chyba też zacząć prace od tworzenia/obmyślenia klas abstrakcyjnych i interfejsów, a potem ich wykorzystywanie, ponieważ sam diagram klas bez interfejsów kończy się bez takiej segregacji odpowiedniej.
